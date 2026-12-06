@@ -1,19 +1,27 @@
 # SNAKD_DEPLOYMENT.md
 
-## Current static site (GitHub Pages)
+The site is plain files on GitHub Pages. Anything merged into `main` is live within about a minute. There is no build step, server, database or secret.
 
-- Anything merged to `main` goes live within about a minute. There is no build step.
-- To ship `phase1-seo-foundation`: open the pull request on GitHub, review, **Merge**. Then check:
-  1. https://getsnacked.app/robots.txt and /sitemap.xml load
-  2. Paste https://getsnacked.app/ into WhatsApp: the preview shows the new product image
-  3. Google Search Console: add the property, submit the sitemap
-  4. https://search.google.com/test/rich-results shows the FastFoodRestaurant item
-- **Rollback:** on GitHub, open the merged PR → **Revert** → merge the revert PR.
+## Publish a pull request
+GitHub → **Pull requests** → open it → **Merge pull request** → **Confirm**. Then open https://getsnacked.app/ on your phone (pull to refresh).
 
-## Survey backend (needed now)
+## Undo
+Open the merged pull request → **Revert** → merge the new revert PR.
 
-The survey requires the Netlify build with functions. Steps are in the project hand-off notes (`npx netlify deploy --build --prod` from the original source folder, set `STAFF_PIN` and `ADMIN_KEY` in Netlify, then point `getsnacked.app` DNS to Netlify and remove the GitHub Pages custom domain). Never put PINs or keys in this public repository.
+## Common edits (on github.com, pencil icon on `index.html`, then **Commit changes**)
 
-## Future platform
+| Change | What to edit |
+|---|---|
+| A price | Find the item's line (`data-id="..."`). Change the number in **both** `data-price="29"` and `>29 SAR<` on that line |
+| Hide an item | Delete its whole `<button class="item" ...>...</button>` |
+| Keeta store link | Search for `KEETA:`; replace `https://www.keeta-global.com/` with the store link, and change "اطلب من كيتا، ابحث عن / Order on Keeta, search" to "اطلب من / Order on" |
+| Another app link | Edit the `href` in the `#apps` block |
+| Happiness Box text/price | The `<section aria-labelledby="box-h">` block |
 
-Environment variables, migration and rollback procedures will be added here when the platform is chosen (see `SNAKD_ARCHITECTURE.md`). Expected secrets, all set in the host's dashboard and never committed: database URL/keys, payment gateway secret + webhook secret, SMS provider key, GTM ID, POS API credentials.
+After any change to `assets/site.js` or images, change `VERSION` in `sw.js` (e.g. `snakd-v2`) so returning visitors get the new files.
+
+## Checks after merging
+1. robots.txt and sitemap.xml load
+2. Paste the link into WhatsApp and check the preview image
+3. Tap each app button on an iPhone and an Android phone
+4. Google Search Console: add `getsnacked.app`, submit `sitemap.xml`

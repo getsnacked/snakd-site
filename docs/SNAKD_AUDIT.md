@@ -50,7 +50,7 @@ Fix options (business decision, see §6):
 
 Of the ~25 capability areas in the brief, the current site covers: brand identity, bilingual UI, social links, delivery-app links, a feedback survey (broken on current host), and a staff voucher screen (broken). Everything else (menu, cart, checkout, payments, OTP accounts, loyalty, tracking, HQ dashboard, integrations) is net-new. See `SNAKD_FEATURE_MATRIX.md`.
 
-## 6. Decisions and inputs needed to proceed past Phase 1 static work
+## 6. Decisions (answered 7 Dec 2026: GitHub hosting, apps-only delivery incl. Keeta, no payments, no POS; see SNAKD_ARCHITECTURE.md). Original questions:
 
 1. **Source code**: where is the React source folder (with `netlify.toml`, `src/`, `shared/`)? Without it, the existing app can only be rebuilt, not edited.
 2. **Platform/hosting** for a real backend (database, auth, payments). GitHub Pages cannot host it. Recommendation in `SNAKD_ARCHITECTURE.md`.

@@ -1,5 +1,13 @@
 # SNAKD_CHANGELOG.md
 
+## 2026-12-07: scope set, page upgraded (`interim-order-page`, not yet live)
+
+**Scope (owner):** GitHub hosting; ordering via Jahez, HungerStation, Keeta, Ninja only; no payments; no POS; brand name SNAKD.
+
+**What:** added Keeta (interim link + "search SNAKD"); every menu item is tappable and opens a sheet listing the four apps; menu search (Arabic/English); thumbnails from real photos; "Order it now" on the Happiness Box; "What's your craving?" picker using live menu prices; JS moved to `assets/site.js`; offline cache `sw.js`; "Get SNAKD" replaced by "SNAKD"; docs rewritten for the new scope.
+
+**Files:** `index.html`, `assets/site.js`, `sw.js`, `docs/*`. **Risk:** low. **Rollback:** revert the PR.
+
 ## 2026-12-07: `interim-order-page` (not yet live)
 
 **What:** replaced the React survey build with a single static bilingual page: order rows for Jahez, HungerStation, Ninja and window pickup; Happiness Box banner; full menu with window prices incl. VAT (from the 9 Nov 2026 costing sheet); product photo strip; Instagram/TikTok; creators; privacy notice; sticky "Order now" bar; language switch saved on the device. Old links ending in `#feedback`, `#voucher`, `#staff`, `#results` show a "survey paused" note instead of a broken form. Removed `assets/index-home.js` and `assets/style-*.css` (kept in git history).

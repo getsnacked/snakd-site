@@ -41,7 +41,7 @@
         "@type": "FastFoodRestaurant",
         "@id": "https://getsnacked.app/#restaurant",
         "name": "SNAKD",
-        "alternateName": ["سناكد", "Get SNAKD"],
+        "alternateName": ["سناكد"],
         "url": "https://getsnacked.app/",
         "logo": "https://getsnacked.app/icons/icon-512.png",
         "image": "https://getsnacked.app/og-image.jpg",
@@ -166,6 +166,42 @@
       .bar{position:fixed;inset-inline:0;bottom:0;z-index:30;padding:10px var(--gutter) calc(10px + env(safe-area-inset-bottom));background:linear-gradient(to top,var(--cream) 70%,rgba(253,238,227,0))}
       .bar a{display:flex;align-items:center;justify-content:center;gap:8px;max-width:648px;margin:0 auto;background:var(--red);color:var(--white);text-decoration:none;font-weight:900;font-size:18px;border-radius:var(--r-md);min-height:56px;box-shadow:0 10px 24px -10px rgba(229,48,42,.7)}
       @media (min-width:760px){.strip figure{flex-basis:30%}}
+
+      /* menu items as buttons */
+      button.item{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+      button.item:focus-visible{outline:3px solid var(--black);outline-offset:2px}
+      button.item:last-child{border-bottom:0}
+      .item .th{flex:0 0 56px;height:56px;border-radius:var(--r-sm);object-fit:cover;background:var(--cream-deep)}
+      .item .plus{flex:0 0 32px;height:32px;border-radius:50%;background:var(--black);color:var(--white);display:grid;place-items:center;font-weight:700;font-size:18px;line-height:1}
+      .search{width:100%;font:500 16px var(--f-body);padding:12px 14px;border-radius:var(--r-sm);border:2px solid var(--line);background:var(--white);color:var(--black);margin:4px 0 6px}
+      .search:focus{border-color:var(--black);outline:none}
+      .empty{display:none;padding:18px 0;color:var(--ink-soft)}
+
+      /* sheet */
+      dialog.sheet{border:0;padding:0;margin:auto auto 0;width:100%;max-width:560px;border-radius:22px 22px 0 0;background:var(--cream);color:var(--black)}
+      @media (min-width:760px){dialog.sheet{margin:auto;border-radius:22px}}
+      dialog.sheet::backdrop{background:rgba(17,17,17,.55)}
+      .sheet .in{padding:20px var(--gutter) calc(20px + env(safe-area-inset-bottom))}
+      .sheet h3{margin:0;font-size:22px;font-weight:900}
+      .sheet .sp{margin:2px 0 14px;color:var(--ink-soft)}
+      .sheet .close{position:absolute;inset-inline-end:12px;top:12px;width:40px;height:40px;border-radius:50%;border:0;background:var(--white);font-size:20px;cursor:pointer;color:var(--black)}
+      .sheet .rows{gap:8px}
+
+      /* craving picker */
+      .crave{background:var(--white);border-radius:var(--r-md);padding:18px 16px}
+      .crave fieldset{border:0;padding:0;margin:0 0 14px}
+      .crave legend{font-weight:700;margin-bottom:8px;padding:0}
+      .opts{display:flex;flex-wrap:wrap;gap:8px}
+      .opts label{position:relative}
+      .opts input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+      .opts input+span{display:block;padding:9px 14px;border-radius:999px;border:2px solid var(--black);font-weight:700;font-size:14px}
+      .opts input:checked+span{background:var(--black);color:var(--white)}
+      .opts input:focus-visible+span{outline:3px solid var(--red);outline-offset:2px}
+      .result{display:none;border-top:1px solid var(--line);padding-top:14px}
+      .result.show{display:block}
+      .result b{font-size:18px}
+      .result .tot{font-weight:700;direction:ltr;unicode-bidi:isolate}
+      .btn{display:inline-flex;align-items:center;justify-content:center;margin-top:12px;min-height:48px;padding:0 20px;border-radius:var(--r-sm);border:0;background:var(--red);color:var(--white);font:900 16px var(--f-body);cursor:pointer;text-decoration:none}
     </style>
   </head>
   <body>
@@ -178,14 +214,14 @@
 
     <main class="wrap">
       <p class="notice" id="notice" role="status">
-        <span class="ar">استبيان الفشار متوقف مؤقتاً. نرجع لكم بشي أحلى قريب! تقدر تطلب الحين من تحت.</span>
-        <span class="en">The popcorn survey is paused for now. Something better is coming soon. You can order below.</span>
+        <span class="ar">استبيان الفشار متوقف مؤقتاً. تقدر تطلب الحين من تحت.</span>
+        <span class="en">The popcorn survey is paused for now. You can order below.</span>
       </p>
 
       <div class="hero">
         <p class="kicker"><span class="ar">سناك سعودي، من قلب الرياض</span><span class="en">A Saudi snack brand, born in Riyadh</span></p>
         <h1><span class="ar">جوعان؟ <span class="red">اطلب <span class="latin">SNAKD.</span></span></span><span class="en">GET <span class="red">SNAKD.</span></span></h1>
-        <p><span class="ar">فشار، ناتشوز، بونلس وسلاش. توصيل أو استلام من الشباك.</span><span class="en">Popcorn, nachos, boneless and slushes. Delivered, or picked up at our window.</span></p>
+        <p><span class="ar">فشار، ناتشوز، بونلس وسلاش. توصيل من تطبيقك المفضل أو استلام من الشباك.</span><span class="en">Popcorn, nachos, boneless and slushes. Delivered by your favourite app, or picked up at our window.</span></p>
         <div class="strip" aria-label="From our kitchen">
           <figure><img src="/assets/nachos-DSFKAmCA.webp" width="480" height="480" alt="Nachos Your Way with cheese and salsa" fetchpriority="high" /><figcaption><span class="ar">ناتشوز يور واي</span><span class="en">Nachos Your Way</span></figcaption></figure>
           <figure><img src="/assets/boneless-JHWrptTv.webp" width="480" height="480" alt="Boneless wings in a SNAKD box" /><figcaption><span class="ar">بونلس</span><span class="en">Boneless Wings</span></figcaption></figure>
@@ -198,7 +234,7 @@
       <section id="order" aria-labelledby="order-h">
         <h2 id="order-h"><span class="ar">اطلب الحين</span><span class="en">Order now</span></h2>
         <p class="sub"><span class="ar">اختر تطبيقك المفضل للتوصيل، أو تعال للشباك.</span><span class="en">Pick your favourite delivery app, or come to our window.</span></p>
-        <div class="rows">
+        <div class="rows" id="apps">
           <a class="row primary" href="https://jahez.go.link/qg5vA" rel="noopener" data-app="jahez">
             <span class="ico" aria-hidden="true">ج</span>
             <span class="t"><small><span class="ar">اطلب من</span><span class="en">Order on</span></small><b><span class="ar">جاهز</span><span class="en">Jahez</span></b></span>
@@ -209,11 +245,19 @@
             <span class="t"><small><span class="ar">اطلب من</span><span class="en">Order on</span></small><b><span class="ar">هنقرستيشن</span><span class="en">HungerStation</span></b></span>
             <span class="arr" aria-hidden="true">→</span>
           </a>
+          <!-- KEETA: replace href with SNAKD's Keeta store share link, then delete the "search" hint lines -->
+          <a class="row" href="https://www.keeta-global.com/" rel="noopener" data-app="keeta">
+            <span class="ico" aria-hidden="true">ك</span>
+            <span class="t"><small><span class="ar">اطلب من كيتا، ابحث عن</span><span class="en">Order on Keeta, search</span></small><b><span class="ar">كيتا · <span class="latin" style="font-size:17px">SNAKD</span></span><span class="en">Keeta · SNAKD</span></b></span>
+            <span class="arr" aria-hidden="true">→</span>
+          </a>
           <a class="row" href="https://ninja.go.link/restaurants?restaurantId=27197" rel="noopener" data-app="ninja">
             <span class="ico" aria-hidden="true">ن</span>
             <span class="t"><small><span class="ar">اطلب من</span><span class="en">Order on</span></small><b><span class="ar">نينجا</span><span class="en">Ninja</span></b></span>
             <span class="arr" aria-hidden="true">→</span>
           </a>
+        </div>
+        <div class="rows" style="margin-top:10px">
           <a class="row" href="https://share.google/ZnQVzWNjF5D3RZODC" rel="noopener" data-app="maps">
             <span class="ico" aria-hidden="true">📍</span>
             <span class="t"><small><span class="ar">استلم من الشباك</span><span class="en">Pick up at our window</span></small><b><span class="ar">افتح الموقع في خرائط قوقل</span><span class="en">Directions on Google Maps</span></b></span>
@@ -228,59 +272,67 @@
           <h3 id="box-h">HAPPINESS BOX</h3>
           <p><span class="ar">٦ بونلس بصوص واحد، أصابع موزاريلا وحلقات بصل، فشارين، ناتشوز يور واي وسلاشين. للشلة كاملة.</span><span class="en">6 boneless in one sauce, mozzarella sticks and onion rings, two popcorns, Nachos Your Way and two slushes. Made for the whole crew.</span></p>
           <span class="price">149 <small><span class="ar">ريال شامل الضريبة</span><span class="en">SAR incl. VAT</span></small></span>
+          <div><button class="btn" type="button" data-open="happiness"><span class="ar">اطلبه الحين</span><span class="en">Order it now</span></button></div>
         </div>
+      </section>
+
+      <section id="craving" aria-labelledby="crave-h">
+        <h2 id="crave-h"><span class="ar">وش تشتهي؟</span><span class="en">What's your craving?</span></h2>
+        <p class="sub"><span class="ar">سؤالين وتعرف وش تطلب.</span><span class="en">Two taps and you know what to order.</span></p>
+        <form class="crave" id="crave">
+          <fieldset>
+            <legend><span class="ar">كم شخص؟</span><span class="en">How many of you?</span></legend>
+            <div class="opts">
+              <label><input type="radio" name="who" value="1" /><span><span class="ar">بس أنا</span><span class="en">Just me</span></span></label>
+              <label><input type="radio" name="who" value="2" /><span><span class="ar">شخصين</span><span class="en">Two</span></span></label>
+              <label><input type="radio" name="who" value="3" /><span><span class="ar">الشلة كاملة</span><span class="en">The whole crew</span></span></label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend><span class="ar">وش المزاج؟</span><span class="en">What's the mood?</span></legend>
+            <div class="opts">
+              <label><input type="radio" name="mood" value="crunchy" /><span><span class="ar">مقرمش ومالح</span><span class="en">Crunchy &amp; salty</span></span></label>
+              <label><input type="radio" name="mood" value="sweet" /><span><span class="ar">حالي</span><span class="en">Sweet</span></span></label>
+              <label><input type="radio" name="mood" value="chicken" /><span><span class="ar">دجاج وصوصات</span><span class="en">Chicken &amp; sauce</span></span></label>
+              <label><input type="radio" name="mood" value="cold" /><span><span class="ar">شي بارد</span><span class="en">Something cold</span></span></label>
+            </div>
+          </fieldset>
+          <div class="result" id="crave-result" aria-live="polite"></div>
+        </form>
       </section>
 
       <section id="menu" aria-labelledby="menu-h">
         <h2 id="menu-h"><span class="ar">المنيو</span><span class="en">Menu</span></h2>
-        <nav class="chips" aria-label="Menu categories">
-          <a href="#m-combos"><span class="ar">الكومبو</span><span class="en">Combos</span></a>
-          <a href="#m-popcorn"><span class="ar">فشار</span><span class="en">Popcorn</span></a>
-          <a href="#m-nachos"><span class="ar">ناتشوز</span><span class="en">Nachos</span></a>
-          <a href="#m-boneless"><span class="ar">بونلس</span><span class="en">Boneless</span></a>
-          <a href="#m-sides"><span class="ar">جانبي</span><span class="en">Sides</span></a>
-          <a href="#m-drinks"><span class="ar">مشروبات</span><span class="en">Drinks</span></a>
-        </nav>
-
+        <label for="q" class="sub" style="display:block;margin:0"><span class="ar">ابحث في المنيو</span><span class="en">Search the menu</span></label>
+        <input id="q" class="search" type="search" autocomplete="off" />
+        <nav class="chips" aria-label="Menu categories"><a href="#m-combos"><span class="ar">الكومبو</span><span class="en">Combos</span></a><a href="#m-popcorn"><span class="ar">فشار</span><span class="en">Popcorn</span></a><a href="#m-nachos"><span class="ar">ناتشوز</span><span class="en">Nachos</span></a><a href="#m-boneless"><span class="ar">بونلس</span><span class="en">Boneless</span></a><a href="#m-sides"><span class="ar">جانبي</span><span class="en">Sides</span></a><a href="#m-drinks"><span class="ar">مشروبات</span><span class="en">Drinks</span></a></nav>
+        
         <div class="cat" id="m-combos">
           <h3><span class="ar">الكومبو</span><span class="en">Combos</span></h3>
-          <div class="item"><div class="n"><b>Happiness Box</b><span class="ar">بونلس، موزاريلا، حلقات بصل، فشارين، ناتشوز وسلاشين</span><span class="en">Boneless, mozzarella, onion rings, 2 popcorns, nachos, 2 slushes</span></div><div class="p">149 SAR</div></div>
-          <div class="item"><div class="n"><b>SNAKD Combo</b><span class="ar">فشارين، ناتشوز، ٤ موزاريلا و٦ بونلس بالباربكيو</span><span class="en">2 popcorns, nachos, 4 mozzarella sticks, 6 boneless in BBQ</span></div><div class="p">119 SAR</div></div>
-          <div class="item"><div class="n"><b>Mine</b><span class="ar">فشار + ناتشوز</span><span class="en">Popcorn + nachos</span></div><div class="p">49 SAR</div></div>
-          <div class="item"><div class="n"><b>Refresh and Snack</b><span class="ar">فشار + بينك ليمونيد سلاش</span><span class="en">Popcorn + Pink Lemonade Slush</span></div><div class="p">36 SAR</div></div>
+          <button class="item" type="button" data-id="happiness" data-price="149" data-ar="Happiness Box" data-en="Happiness Box"><span class="n"><b><span class="ar">Happiness Box</span><span class="en">Happiness Box</span></b><span class="ar">٦ بونلس، موزاريلا، حلقات بصل، فشارين، ناتشوز وسلاشين</span><span class="en">6 boneless, mozzarella, onion rings, 2 popcorns, nachos, 2 slushes</span></span><span class="p">149 SAR</span><span class="plus" aria-hidden="true">+</span></button><button class="item" type="button" data-id="snakd-combo" data-price="119" data-ar="SNAKD Combo" data-en="SNAKD Combo"><span class="n"><b><span class="ar">SNAKD Combo</span><span class="en">SNAKD Combo</span></b><span class="ar">فشارين، ناتشوز، ٤ موزاريلا و٦ بونلس بالباربكيو</span><span class="en">2 popcorns, nachos, 4 mozzarella sticks, 6 boneless in BBQ</span></span><span class="p">119 SAR</span><span class="plus" aria-hidden="true">+</span></button><button class="item" type="button" data-id="mine" data-price="49" data-ar="Mine" data-en="Mine"><span class="n"><b><span class="ar">Mine</span><span class="en">Mine</span></b><span class="ar">فشار + ناتشوز يور واي</span><span class="en">Popcorn + Nachos Your Way</span></span><span class="p">49 SAR</span><span class="plus" aria-hidden="true">+</span></button><button class="item" type="button" data-id="refresh" data-price="36" data-ar="Refresh and Snack" data-en="Refresh and Snack"><span class="n"><b><span class="ar">Refresh and Snack</span><span class="en">Refresh and Snack</span></b><span class="ar">فشار + بينك ليمونيد سلاش</span><span class="en">Popcorn + Pink Lemonade Slush</span></span><span class="p">36 SAR</span><span class="plus" aria-hidden="true">+</span></button>
         </div>
-
         <div class="cat" id="m-popcorn">
           <h3><span class="ar">فشار</span><span class="en">Popcorn</span></h3>
-          <div class="item"><div class="n"><b><span class="ar">ملح، كراميل، جبن، بيتزا</span><span class="en">Salt, Caramel, Cheese, Pizza</span></b><span class="ar">أو ملح وكراميل، أو مشكّل</span><span class="en">or Salt + Caramel mix, or Mixed</span></div><div class="p">22 SAR</div></div>
+          <button class="item" type="button" data-id="pop-caramel" data-price="22" data-ar="فشار بالكراميل" data-en="Caramel Popcorn"><img class="th" src="/assets/popcorn_caramel-CUwphyyH.webp" width="56" height="56" alt="" loading="lazy" /><span class="n"><b><span class="ar">فشار بالكراميل</span><span class="en">Caramel Popcorn</span></b></span><span class="p">22 SAR</span><span class="plus" aria-hidden="true">+</span></button><button class="item" type="button" data-id="pop-cheese" data-price="22" data-ar="فشار بالجبن" data-en="Cheese Popcorn"><img class="th" src="/assets/popcorn_cheese-CTVz4krm.webp" width="56" height="56" alt="" loading="lazy" /><span class="n"><b><span class="ar">فشار بالجبن</span><span class="en">Cheese Popcorn</span></b></span><span class="p">22 SAR</span><span class="plus" aria-hidden="true">+</span></button><button class="item" type="button" data-id="pop-salt" data-price="22" data-ar="فشار بالملح" data-en="Salt Popcorn"><span class="n"><b><span class="ar">فشار بالملح</span><span class="en">Salt Popcorn</span></b></span><span class="p">22 SAR</span><span class="plus" aria-hidden="true">+</span></button><button class="item" type="button" data-id="pop-pizza" data-price="22" data-ar="فشار بالبيتزا" data-en="Pizza Popcorn"><span class="n"><b><span class="ar">فشار بالبيتزا</span><span class="en">Pizza Popcorn</span></b></span><span class="p">22 SAR</span><span class="plus" aria-hidden="true">+</span></button><button class="item" type="button" data-id="pop-saltcaramel" data-price="22" data-ar="فشار ملح وكراميل" data-en="Salt + Caramel Mix"><span class="n"><b><span class="ar">فشار ملح وكراميل</span><span class="en">Salt + Caramel Mix</span></b></span><span class="p">22 SAR</span><span class="plus" aria-hidden="true">+</span></button><button class="item" type="button" data-id="pop-mixed" data-price="22" data-ar="فشار مشكّل" data-en="Mixed Popcorn"><span class="n"><b><span class="ar">فشار مشكّل</span><span class="en">Mixed Popcorn</span></b></span><span class="p">22 SAR</span><span class="plus" aria-hidden="true">+</span></button>
         </div>
-
         <div class="cat" id="m-nachos">
           <h3><span class="ar">ناتشوز</span><span class="en">Nachos</span></h3>
-          <div class="item"><div class="n"><b>Nachos Your Way</b><span class="ar">صوص الجبن، سالسا، أو الاثنين</span><span class="en">Cheese sauce, salsa, or both</span></div><div class="p">36 SAR</div></div>
+          <button class="item" type="button" data-id="nachos" data-price="36" data-ar="ناتشوز يور واي" data-en="Nachos Your Way"><img class="th" src="/assets/nachos-DSFKAmCA.webp" width="56" height="56" alt="" loading="lazy" /><span class="n"><b><span class="ar">ناتشوز يور واي</span><span class="en">Nachos Your Way</span></b><span class="ar">صوص الجبن، سالسا، أو الاثنين</span><span class="en">Cheese sauce, salsa, or both</span></span><span class="p">36 SAR</span><span class="plus" aria-hidden="true">+</span></button>
         </div>
-
         <div class="cat" id="m-boneless">
-          <h3><span class="ar">بونلس</span><span class="en">Boneless Wings</span></h3>
-          <div class="item"><div class="n"><b><span class="ar">٦ قطع</span><span class="en">6 pieces</span></b><span class="ar">بافلو أو باربكيو</span><span class="en">Buffalo or BBQ</span></div><div class="p">29 SAR</div></div>
-          <div class="item"><div class="n"><b><span class="ar">١٠ قطع</span><span class="en">10 pieces</span></b></div><div class="p">46 SAR</div></div>
-          <div class="item"><div class="n"><b><span class="ar">١٥ قطعة</span><span class="en">15 pieces</span></b></div><div class="p">59 SAR</div></div>
+          <h3><span class="ar">بونلس</span><span class="en">Boneless</span></h3>
+          <button class="item" type="button" data-id="boneless-6" data-price="29" data-ar="بونلس ٦ قطع" data-en="Boneless Wings 6 pcs"><img class="th" src="/assets/boneless-JHWrptTv.webp" width="56" height="56" alt="" loading="lazy" /><span class="n"><b><span class="ar">بونلس ٦ قطع</span><span class="en">Boneless Wings 6 pcs</span></b><span class="ar">بافلو أو باربكيو</span><span class="en">Buffalo or BBQ</span></span><span class="p">29 SAR</span><span class="plus" aria-hidden="true">+</span></button><button class="item" type="button" data-id="boneless-10" data-price="46" data-ar="بونلس ١٠ قطع" data-en="Boneless Wings 10 pcs"><span class="n"><b><span class="ar">بونلس ١٠ قطع</span><span class="en">Boneless Wings 10 pcs</span></b><span class="ar">بافلو أو باربكيو</span><span class="en">Buffalo or BBQ</span></span><span class="p">46 SAR</span><span class="plus" aria-hidden="true">+</span></button><button class="item" type="button" data-id="boneless-15" data-price="59" data-ar="بونلس ١٥ قطعة" data-en="Boneless Wings 15 pcs"><span class="n"><b><span class="ar">بونلس ١٥ قطعة</span><span class="en">Boneless Wings 15 pcs</span></b><span class="ar">بافلو أو باربكيو</span><span class="en">Buffalo or BBQ</span></span><span class="p">59 SAR</span><span class="plus" aria-hidden="true">+</span></button>
         </div>
-
         <div class="cat" id="m-sides">
           <h3><span class="ar">جانبي</span><span class="en">Sides</span></h3>
-          <div class="item"><div class="n"><b><span class="ar">بطاطس محمّلة بالشيتوس</span><span class="en">Cheetos Loaded Fries</span></b></div><div class="p">24 SAR</div></div>
-          <div class="item"><div class="n"><b><span class="ar">أصابع موزاريلا</span><span class="en">Cheesy Mozzarella Sticks</span></b></div><div class="p">22 SAR</div></div>
-          <div class="item"><div class="n"><b><span class="ar">حلقات بصل مقرمشة</span><span class="en">Crispy Onion Rings</span></b></div><div class="p">19 SAR</div></div>
-          <div class="item"><div class="n"><b><span class="ar">بطاطس مقرمشة</span><span class="en">Crispy Fries</span></b></div><div class="p">16 SAR</div></div>
+          <button class="item" type="button" data-id="cheetos-fries" data-price="24" data-ar="بطاطس محمّلة بالشيتوس" data-en="Cheetos Loaded Fries"><span class="n"><b><span class="ar">بطاطس محمّلة بالشيتوس</span><span class="en">Cheetos Loaded Fries</span></b></span><span class="p">24 SAR</span><span class="plus" aria-hidden="true">+</span></button><button class="item" type="button" data-id="mozz" data-price="22" data-ar="أصابع موزاريلا" data-en="Cheesy Mozzarella Sticks"><span class="n"><b><span class="ar">أصابع موزاريلا</span><span class="en">Cheesy Mozzarella Sticks</span></b></span><span class="p">22 SAR</span><span class="plus" aria-hidden="true">+</span></button><button class="item" type="button" data-id="onion" data-price="19" data-ar="حلقات بصل مقرمشة" data-en="Crispy Onion Rings"><span class="n"><b><span class="ar">حلقات بصل مقرمشة</span><span class="en">Crispy Onion Rings</span></b></span><span class="p">19 SAR</span><span class="plus" aria-hidden="true">+</span></button><button class="item" type="button" data-id="fries" data-price="16" data-ar="بطاطس مقرمشة" data-en="Crispy Fries"><span class="n"><b><span class="ar">بطاطس مقرمشة</span><span class="en">Crispy Fries</span></b></span><span class="p">16 SAR</span><span class="plus" aria-hidden="true">+</span></button>
         </div>
-
         <div class="cat" id="m-drinks">
           <h3><span class="ar">مشروبات</span><span class="en">Drinks</span></h3>
-          <div class="item"><div class="n"><b><span class="ar">بينك ليمونيد سلاش</span><span class="en">Pink Lemonade Slush</span></b></div><div class="p">22 SAR</div></div>
+          <button class="item" type="button" data-id="slush" data-price="22" data-ar="بينك ليمونيد سلاش" data-en="Pink Lemonade Slush"><img class="th" src="/assets/slush_pink-Br-uXZZa.webp" width="56" height="56" alt="" loading="lazy" /><span class="n"><b><span class="ar">بينك ليمونيد سلاش</span><span class="en">Pink Lemonade Slush</span></b></span><span class="p">22 SAR</span><span class="plus" aria-hidden="true">+</span></button>
         </div>
-
-        <p class="note"><span class="ar">الأسعار للطلب من الشباك وشاملة ضريبة القيمة المضافة. قد تختلف الأسعار في تطبيقات التوصيل.</span><span class="en">Window prices, including VAT. Prices on delivery apps may differ.</span></p>
+        <p class="empty" id="empty"><span class="ar">ما لقينا شي بهالاسم.</span><span class="en">Nothing on the menu matches that.</span></p>
+        <p class="note"><span class="ar">اضغط على أي صنف عشان تطلبه. الأسعار للطلب من الشباك وشاملة ضريبة القيمة المضافة، وقد تختلف في تطبيقات التوصيل.</span><span class="en">Tap any item to order it. Window prices, including VAT; prices on delivery apps may differ.</span></p>
       </section>
 
       <section aria-labelledby="social-h">
@@ -297,7 +349,7 @@
     </main>
 
     <footer class="wrap">
-      <div>Get SNAKD · <span class="ar">الرياض، المملكة العربية السعودية</span><span class="en">Riyadh, Saudi Arabia</span></div>
+      <div>SNAKD · <span class="ar">الرياض، المملكة العربية السعودية</span><span class="en">Riyadh, Saudi Arabia</span></div>
       <div><a href="mailto:Snackedorders@gmail.com" dir="ltr">Snackedorders@gmail.com</a></div>
       <details>
         <summary><span class="ar">إشعار الخصوصية</span><span class="en">Privacy notice</span></summary>
@@ -308,41 +360,15 @@
 
     <div class="bar"><a href="#order"><span class="ar">اطلب الحين</span><span class="en">Order now</span></a></div>
 
-    <script>
-      (function () {
-        var html = document.documentElement;
-        function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
-        function setLang(l) {
-          html.lang = l; html.dir = l === 'ar' ? 'rtl' : 'ltr';
-          document.querySelectorAll('.ar').forEach(function (el) { el.setAttribute('aria-hidden', l !== 'ar'); });
-          document.querySelectorAll('.en').forEach(function (el) { el.setAttribute('aria-hidden', l !== 'en'); });
-          store('snakd_lang', l);
-        }
-        var saved = store('snakd_lang');
-        if (saved === 'en' || saved === 'ar') setLang(saved);
-        document.getElementById('lang').addEventListener('click', function () { setLang(html.lang === 'ar' ? 'en' : 'ar'); });
+    <dialog class="sheet" id="sheet" aria-labelledby="sheet-h">
+      <div class="in">
+        <button class="close" type="button" id="sheet-x"><span aria-hidden="true">×</span><span class="ar" style="position:absolute;width:1px;height:1px;overflow:hidden">إغلاق</span><span class="en" style="position:absolute;width:1px;height:1px;overflow:hidden">Close</span></button>
+        <h3 id="sheet-h"></h3>
+        <p class="sp" id="sheet-p"></p>
+        <div class="rows" id="sheet-apps"></div>
+      </div>
+    </dialog>
 
-        // Old QR codes and links point to #feedback / #voucher / #staff / #results
-        if (/^#(feedback|voucher|staff|results)/.test(location.hash)) {
-          document.getElementById('notice').classList.add('show');
-          history.replaceState(null, '', location.pathname + location.search);
-        }
-
-        var top = document.getElementById('top');
-        addEventListener('scroll', function () { top.classList.toggle('scrolled', scrollY > 8); }, { passive: true });
-
-        // Highlight the menu chip for the category in view
-        var chips = document.querySelectorAll('.chips a');
-        if ('IntersectionObserver' in window) {
-          var io = new IntersectionObserver(function (es) {
-            es.forEach(function (e) {
-              if (!e.isIntersecting) return;
-              chips.forEach(function (c) { c.classList.toggle('on', c.getAttribute('href') === '#' + e.target.id); });
-            });
-          }, { rootMargin: '-120px 0px -60% 0px' });
-          document.querySelectorAll('.cat').forEach(function (c) { io.observe(c); });
-        }
-      })();
-    </script>
+    <script src="/assets/site.js" defer></script>
   </body>
 </html>

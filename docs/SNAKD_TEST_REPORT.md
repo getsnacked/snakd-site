@@ -1,5 +1,17 @@
 # SNAKD_TEST_REPORT.md
 
+## 7 Dec 2026: scope upgrade
+
+| Test | Result |
+|---|---|
+| Tap item → sheet opens with 4 apps, item name and price; Esc/backdrop/× close it | Pass |
+| Arabic sheet title shows "29 SAR" in the right order | Pass (after fix) |
+| Search "بونلس" → boneless + combos containing it; "popcorn" → 10 items; nonsense → "nothing matches" | Pass |
+| Craving: 2 people + chicken → Boneless 10 + Crispy Fries, 62 SAR; switches language live | Pass |
+| Craving option pills single outline | Pass (after fix) |
+| No page errors | Pass |
+| Service worker | Registers on HTTPS only; verify after merge in Chrome DevTools → Application |
+
 ## 7 Dec 2026: branch `interim-order-page`
 
 | Test | Result |

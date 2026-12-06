@@ -1,34 +1,29 @@
 # SNAKD_ARCHITECTURE.md
 
-## Today
+## Decisions (owner, 7 Dec 2026)
+
+| Topic | Decision |
+|---|---|
+| Hosting | GitHub Pages (`getsnacked/snakd-site`, domain `getsnacked.app`) |
+| Payments | None on the website |
+| Delivery | Through Jahez, HungerStation, Keeta and Ninja only. Brand name on every app: **SNAKD** |
+| POS / till | Not integrated |
+| Old survey | Retired; not recovered |
+
+So the website is a **static, no-server site whose job is to turn visitors into orders on the delivery apps or at the window.** Features from the original brief that need a server (accounts, OTP, cart and checkout, payments, loyalty points, order tracking, SNAKD HQ, CRM, POS/KDS, group orders, gift cards) are out of scope while this decision stands.
+
+## How it works
 
 ```
-Browser ──> GitHub Pages (getsnacked.app)
-              index.html + assets/index-home.js (React build, no source in repo)
-              └─ POST /api/*  ──> nothing (404/405)
-Ordering ──> Jahez / HungerStation / Ninja (deep links)
+Visitor ──> GitHub Pages (getsnacked.app)
+              index.html      all content, menu and prices (crawlable, bilingual)
+              assets/site.js  language switch, menu search, order sheet, craving picker
+              sw.js           offline cache (page network-first, images cache-first)
+              manifest.webmanifest + icons/   install to home screen
+Order taps ──> Jahez / HungerStation / Keeta / Ninja apps, or Google Maps to the window
 ```
 
-## Target (proposed, needs approval)
-
-GitHub Pages cannot run a server, store orders or verify payments, so the ordering platform needs a host with server code and a database. Recommended stack, chosen to stay close to the existing React + TypeScript code and the Netlify set-up already planned for the survey:
-
-| Concern | Recommendation | Why |
-|---|---|---|
-| Web app | Next.js (React, TypeScript) | Reuses existing components and copy; server-rendered menu, product and branch pages fix SEO |
-| Hosting | Netlify (existing site `magenta-unicorn-0ce0f8`) or Vercel | Both run Next.js server code; Netlify keeps the survey functions in one place |
-| Database + auth | Supabase (Postgres) | Relational data for orders/ledger, row-level security, phone OTP via an SMS provider (Unifonic or Twilio), EU/Middle East regions |
-| Payments | Saudi gateway: Moyasar, HyperPay, Tap or Geidea | Apple Pay, mada, Visa, Mastercard; signed webhooks; orders become `paid` only from the verified webhook |
-| POS/kitchen | Adapter layer; start with SNAKD HQ kitchen screen, add Foodics adapter if the window runs Foodics | Avoids blocking launch on POS API access |
-| Delivery | Adapter layer; pickup-only at launch, then own drivers or a provider | Matches current window operation |
-| Analytics | GTM container → GA4, Meta, TikTok, Snap, behind a consent banner | Brief §20 |
-
-### Core data model (Postgres)
-
-`branches`, `branch_hours`, `delivery_zones`, `categories`, `products` (bilingual fields, price_halalas, calories, allergens[], flags), `modifier_groups`, `modifiers`, `product_availability` (branch, time windows), `combos`/`box_rules`, `customers`, `addresses`, `carts`, `orders` (idempotency key, status), `order_items`, `order_events` (status history from real kitchen/POS events), `payments` (gateway ids, webhook log), `promotions`, `promo_redemptions`, `loyalty_accounts`, `loyalty_ledger` (append-only, unique per order), `rewards`, `referrals`, `survey_responses`, `vouchers`, `staff_users`, `roles`, `audit_log`, `feature_flags`, `integration_log`.
-
-Money is stored as integer halalas incl. VAT with the VAT portion computed per line (15 %).
-
-### Integration adapter contract
-
-Each external service (payment, POS, delivery, SMS) implements `send`, `handleWebhook(signature-verified)`, `idempotencyKey`, retries with backoff, and writes to `integration_log`. Services without credentials stay behind a feature flag and report "not connected" in SNAKD HQ, never a fake success.
+- **Single source of truth:** each menu item is one `<button class="item" data-id data-price data-ar data-en>` line in `index.html`. Search, the order sheet and the craving picker read names and prices from those lines, so a price is only ever changed in one place.
+- **Delivery-app links** live only in the `#apps` block in `index.html`; the order sheet copies them.
+- **No data leaves the browser.** The only stored value is the language choice (`localStorage`, key `snakd_lang`).
+- **No build step.** Edit a file on GitHub, commit, and it is live in about a minute.
