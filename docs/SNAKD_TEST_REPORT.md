@@ -1,5 +1,16 @@
 # SNAKD_TEST_REPORT.md
 
+## 7 Dec 2026: branch `interim-order-page`
+
+| Test | Result |
+|---|---|
+| Arabic (default) and English render at 390×844 and 1280×900 | Pass |
+| Language switch flips lang/dir and persists after reload | Pass |
+| `/#feedback` shows "survey paused" note and clears the hash | Pass |
+| No empty links; no console errors or failed requests | Pass |
+| "SNAKD." isolated LTR inside Arabic headline | Pass (after fix) |
+| Real delivery-app taps on iPhone/Android | Not yet: do after merge |
+
 ## 7 Dec 2026: branch `phase1-seo-foundation`
 
 | Test | Result |

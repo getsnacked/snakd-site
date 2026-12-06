@@ -1,5 +1,15 @@
 # SNAKD_CHANGELOG.md
 
+## 2026-12-07: `interim-order-page` (not yet live)
+
+**What:** replaced the React survey build with a single static bilingual page: order rows for Jahez, HungerStation, Ninja and window pickup; Happiness Box banner; full menu with window prices incl. VAT (from the 9 Nov 2026 costing sheet); product photo strip; Instagram/TikTok; creators; privacy notice; sticky "Order now" bar; language switch saved on the device. Old links ending in `#feedback`, `#voucher`, `#staff`, `#results` show a "survey paused" note instead of a broken form. Removed `assets/index-home.js` and `assets/style-*.css` (kept in git history).
+
+**Why:** owner chose to retire the survey until the new platform rebuilds it, because its backend cannot run on GitHub Pages and the source is not available.
+
+**Files:** `index.html`, `assets/` (2 files removed), docs. **Risk:** low; no data existed server-side. **Rollback:** revert the PR.
+
+**Needs owner check before merge:** menu prices and contents (Better Together and Cheetos Popcorn left out as "to confirm"; Pizza and Mixed popcorn included).
+
 ## 2026-12-07: `phase1-seo-foundation` (not yet live)
 
 **What:** bilingual title and meta description, canonical URL, robots meta; Open Graph and Twitter large-image card with a new 1200×630 `og-image.jpg` made from the official logo and existing product photos; FastFoodRestaurant JSON-LD (name, Riyadh, email, map, Instagram, TikTok only: no invented address or hours); crawlable bilingual `<noscript>` fallback with real ordering and social links; `manifest.webmanifest` and icons (`icons/`); `robots.txt`; `sitemap.xml`; branded bilingual `404.html`; docs in `docs/`.

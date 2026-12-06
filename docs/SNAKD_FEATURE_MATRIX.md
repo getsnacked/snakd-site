@@ -9,16 +9,16 @@ Status key: **Existing** (works today) · **Broken** (built, not working on curr
 | 3 | Delivery-app links (Jahez, HungerStation, Ninja) | Existing | 1 | |
 | 4 | Social links (Instagram, TikTok) | Existing | 1 | Snapchat URL missing |
 | 5 | Google Maps directions | Existing | 1 | |
-| 6 | Feedback survey + free popcorn voucher | **Broken** | 1 | Backend not deployed (audit §2) |
-| 7 | Staff voucher redemption `#staff` | **Broken** | 1 | Same |
-| 8 | Survey results `#results` | **Broken** | 1 | Same |
+| 6 | Feedback survey + free popcorn voucher | Retired (paused note shown) | 1 | Rebuilt in new platform |
+| 7 | Staff voucher redemption `#staff` | Retired | 1 | Rebuilt in SNAKD HQ |
+| 8 | Survey results `#results` | Retired | 1 | Rebuilt in SNAKD HQ |
 | 9 | Crawlable fallback content, full title/description, canonical | Implemented | 1 | |
 | 10 | Open Graph / Twitter card with real product image | Implemented | 1 | |
 | 11 | Restaurant structured data (JSON-LD) | Implemented | 1 | Street address, hours, phone not yet known |
 | 12 | robots.txt, sitemap.xml, 404 page | Implemented | 1 | |
 | 13 | PWA manifest + icons (installable shell) | Implemented | 1/3 | Service worker waits for source access |
 | 14 | Design system documentation | Implemented | 1 | |
-| 15 | Digital menu with prices, photos, categories | Pending | 1 | Menu data sign-off (calories, allergens) |
+| 15 | Digital menu with prices, photos, categories | Implemented (static, interim) | 1 | Calories, allergens; HQ-managed version in new platform |
 | 16 | Product modifiers (sauces, popcorn flavours, nacho dips) | Pending | 1 | Platform decision |
 | 17 | Cart, persistent cart | Pending | 1 | Platform decision |
 | 18 | Checkout: pickup, ASAP/scheduled | Blocked | 1 | Platform + payment gateway |
