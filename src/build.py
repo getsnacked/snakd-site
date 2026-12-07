@@ -18,8 +18,8 @@ E = lambda s: html.escape(str(s), quote=True)
 
 ARROW = '<svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 
-PAGES = ["home", "menu", "order", "locations", "about", "privacy", "survey"]
-SLUG = {"home": "", "menu": "menu/", "order": "order/", "locations": "locations/", "about": "about/", "privacy": "privacy/", "survey": "survey/"}
+PAGES = ["home", "menu", "order", "locations", "about", "privacy", "survey", "staff"]
+SLUG = {"home": "", "menu": "menu/", "order": "order/", "locations": "locations/", "about": "about/", "privacy": "privacy/", "survey": "survey/", "staff": "staff/"}
 
 T = {
     "nav": {"home": ("الرئيسية", "Home"), "menu": ("المنيو", "Menu"), "order": ("اطلب الآن", "Order Now"),
@@ -86,10 +86,10 @@ T = {
                       "Our kitchen handles gluten, wheat, egg, milk, soy and nuts. If you have an allergy, talk to our team before ordering."),
     "close": ("إغلاق", "Close"),
     "sv_title": ("رأيك يفرق معنا!", "Your feedback makes a difference!"),
-    "sv_lead": ("6 أسئلة، أقل من دقيقة. ساعدنا نخلي تجربتك مع سناكد أحلى.", "6 questions, under a minute. Help us make SNAKD even better for you."),
+    "sv_lead": ("6 أسئلة، أقل من دقيقة، وعليها فشار مجاني من عندنا!", "6 questions, under a minute, and a free popcorn on us!"),
     "sv_start": ("ابدأ الاستبيان", "Start the survey"),
     "sv_kicker": ("استبيان سريع", "Quick survey"),
-    "sv_anon": ("بدون تسجيل، بدون اسم أو رقم.", "No sign-up, no name, no number."),
+    "sv_anon": ("فشار بأي نكهة تختارها، تستلمه من شباك سناكد المروج.", "Popcorn in any flavour you like, picked up at the SNAKD Al Muruj window."),
     "sv_next": ("التالي", "Next"), "sv_back": ("رجوع", "Back"), "sv_send": ("أرسل رأيك", "Send feedback"),
     "sv_step": ("سؤال", "Question"), "sv_of": ("من", "of"),
     "sv_pick": ("اختر إجابة عشان تكمل.", "Pick an answer to continue."),
@@ -102,7 +102,39 @@ T = {
     "sv_err": ("ما قدرنا نحفظ رأيك الحين. إجاباتك محفوظة على جهازك، جرّب مرة ثانية.", "We couldn't save your answers right now. They're kept on your device, so please try again."),
     "sv_retry": ("جرّب مرة ثانية", "Try again"),
     "sv_again": ("أرسلت رأيك قبل شوي. شكراً لك!", "You already sent your feedback recently. Thank you!"),
-    "sv_privacy": ("الاستبيان مجهول: ما نطلب اسمك أو رقمك أو إيميلك. نحفظ إجاباتك فقط لتحسين سناكد.", "This survey is anonymous: we never ask for your name, number or email. We only keep your answers to improve SNAKD."),
+    "sv_privacy": ("إجاباتك مجهولة. الاسم والرقم فقط لكود الفشار، ونحفظهم منفصلين عن إجاباتك.", "Your answers are anonymous. Your name and number are only for the popcorn code and are kept separate from your answers."),
+    "vc_step": ("فشارك المجاني علينا!", "Your free popcorn is on us!"),
+    "vc_intro": ("اكتب اسمك ورقم جوالك ونعطيك كود فشار مجاني بأي نكهة تختارها، تستلمه من شباك سناكد المروج. الكود صالح 7 أيام.", "Add your name and mobile number and we'll give you a code for a free popcorn in any flavour, to pick up at the SNAKD Al Muruj window. The code is valid for 7 days."),
+    "vc_name": ("الاسم", "Name"), "vc_phone": ("رقم الجوال", "Mobile number"),
+    "vc_consent": ("أوافق إن سناكد يحفظ اسمي ورقمي لإصدار الكود والتحقق منه فقط. ما ينربطون بإجاباتي، وينحذفون بعد 6 شهور.", "I agree that SNAKD keeps my name and number only to issue and check this code. They aren't linked to my answers and are deleted after 6 months."),
+    "vc_one": ("كود واحد لكل رقم جوال كل 30 يوم.", "One code per mobile number every 30 days."),
+    "vc_get": ("أرسل واحصل على الفشار", "Send & get my popcorn"),
+    "vc_skip": ("أرسل بدون فشار", "Send without popcorn"),
+    "vc_err_name": ("اكتب اسمك (حرفين على الأقل، حروف فقط).", "Enter your name (at least 2 letters, letters only)."),
+    "vc_err_phone": ("اكتب رقم جوال سعودي يبدأ بـ 05، مثل 0512345678.", "Enter a Saudi mobile number starting with 05, like 0512345678."),
+    "vc_err_consent": ("وافق على حفظ اسمك ورقمك عشان نقدر نعطيك الكود.", "Tick the box so we can issue your code."),
+    "vc_title": ("فشار مجاني بأي نكهة", "Free popcorn, any flavour"),
+    "vc_show": ("ورّ هذا الكود في شباك سناكد المروج.", "Show this code at the SNAKD Al Muruj window."),
+    "vc_for": ("باسم", "For"), "vc_until": ("صالح لين", "Valid until"),
+    "vc_shot": ("خذ لقطة شاشة عشان ما يضيع الكود.", "Take a screenshot so you don't lose your code."),
+    "vc_existing": ("عندك كود فعّال من قبل، وهذا هو:", "You already have an active code. Here it is:"),
+    "vc_recent": ("هذا الرقم أخذ فشار مجاني خلال آخر 30 يوم. تقدر تاخذ واحد ثاني من {date}.", "This number already got a free popcorn in the last 30 days. You can get another one from {date}."),
+    "vc_flavours": ("النكهات:", "Flavours:"),
+    "st_title": ("تحقق من كود الفشار", "Check a popcorn code"),
+    "st_lead": ("للموظفين فقط. اكتب الكود اللي يوريك إياه العميل.", "Staff only. Type the code the customer shows you."),
+    "st_pin": ("رمز الموظفين", "Staff PIN"), "st_code": ("كود الفشار", "Popcorn code"),
+    "st_check": ("تحقق", "Check"), "st_redeem": ("سلّم الفشار", "Hand over popcorn"),
+    "st_confirm": ("أكّد التسليم", "Confirm hand-over"),
+    "st_valid": ("صالح", "Valid"), "st_done": ("تم! سلّم الفشار للعميل.", "Done! Hand over the popcorn."),
+    "st_used": ("مستخدم من قبل", "Already used"), "st_expired": ("منتهي", "Expired"),
+    "st_nf": ("الكود غير موجود. تأكد من الحروف.", "Code not found. Check the letters."),
+    "st_badpin": ("رمز الموظفين غلط.", "Wrong staff PIN."),
+    "st_locked": ("محاولات كثيرة غلط. انتظر 15 دقيقة.", "Too many wrong tries. Wait 15 minutes."),
+    "st_nopin": ("رمز الموظفين ما تم إعداده بعد.", "The staff PIN hasn't been set up yet."),
+    "st_net": ("ما قدرنا نتصل. تأكد من الإنترنت وجرّب مرة ثانية.", "Couldn't connect. Check the internet and try again."),
+    "st_forget": ("انسَ الرمز على هذا الجهاز", "Forget PIN on this device"),
+    "st_name": ("الاسم", "Name"), "st_phone": ("الجوال", "Mobile"), "st_on": ("بتاريخ", "On"),
+    "st_ask": ("اطلب من العميل آخر 4 أرقام من جواله وتأكد إنها مطابقة.", "Ask the customer for the last 4 digits of their mobile and check they match."),
     "sv_preview": ("نسخة معاينة: الإجابات ما تنحفظ.", "Preview version: answers are not saved."),
     "visit_us": ("زورنا", "Visit us"),
     "follow": ("تابعنا", "Follow us"),
@@ -122,12 +154,14 @@ T = {
     "legacy": ("استبيان الفشار متوقف حالياً. شكراً لك! تقدر تطلب من هنا.", "The popcorn survey is paused for now. Thank you! You can order right here."),
     "privacy_title": ("الخصوصية", "Privacy"),
     "privacy": (
-        [("ما نجمعه", "هذا الموقع لا يطلب اسمك أو رقمك أو أي بيانات شخصية، ولا يستخدم أدوات تتبّع أو إعلانات."),
-         ("على جهازك", "نحفظ اختيار اللغة فقط في متصفحك، عشان يفتح لك الموقع بنفس اللغة المرة الجاية. تقدر تمسحه من إعدادات المتصفح."),
+        [("ما نجمعه", "الموقع ما يستخدم أدوات تتبّع أو إعلانات. إجابات الاستبيان مجهولة وما نربطها باسمك أو رقمك، ونستخدمها فقط لتحسين سناكد."),
+         ("كود الفشار المجاني", "إذا طلبت كود الفشار بعد الاستبيان، نطلب اسمك ورقم جوالك لإصدار الكود والتحقق منه عند الاستلام، ولمنع تكرار الكود لنفس الرقم أكثر من مرة كل 30 يوم. نحفظهم منفصلين عن إجاباتك في حساب سناكد على Google، وما يشوفهم إلا فريق سناكد، وما نستخدمهم لتسويق أو رسائل، وما نشاركهم مع أحد. نحذفهم تلقائياً بعد 6 شهور، وتقدر تطلب حذفهم قبل كذا عن طريق الإيميل بالأسفل."),
+         ("على جهازك", "نحفظ في متصفحك اختيار اللغة، ومسودة الاستبيان لين ترسله، وكود الفشار لين ينتهي. تقدر تمسحها من إعدادات المتصفح."),
          ("الروابط الخارجية", "أزرار الطلب تنقلك لتطبيقات التوصيل، وروابط التواصل تنقلك لحساباتنا. هذي الخدمات لها سياسات خصوصية خاصة فيها."),
          ("تواصل معنا", "لأي سؤال عن الخصوصية راسلنا على الإيميل بالأسفل.")],
-        [("What we collect", "This website does not ask for your name, number or any personal data, and it uses no tracking or advertising tools."),
-         ("On your device", "We only store your language choice in your browser, so the site opens in the same language next time. You can clear it in your browser settings."),
+        [("What we collect", "This website uses no tracking or advertising tools. Survey answers are anonymous, are not linked to your name or number, and are used only to improve SNAKD."),
+         ("Free popcorn code", "If you ask for the popcorn code after the survey, we ask for your name and mobile number to issue the code, check it when you collect, and make sure each number gets one code every 30 days at most. They are stored separately from your answers in SNAKD's Google account, seen only by the SNAKD team, never used for marketing or messages, and never shared. They are deleted automatically after 6 months, and you can ask us to delete them sooner by email at the address below."),
+         ("On your device", "Your browser keeps your language choice, your survey draft until you send it, and your popcorn code until it expires. You can clear them in your browser settings."),
          ("Links to other services", "Order buttons take you to delivery apps and social links take you to our accounts. Those services have their own privacy policies."),
          ("Contact us", "For any privacy question, email us at the address below.")]),
 }
@@ -192,8 +226,8 @@ def head(page, L, title, desc):
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="{SITE}/og-image.jpg">
 <link rel="preload" href="/assets/{'cairo-arabic-900-normal-DrpAh93K' if L == 'ar' else 'anton-latin-400-normal-CgrieXVz'}.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=4">
-<script src="/assets/site.js?v=4" defer></script>
+<link rel="stylesheet" href="/assets/site.css?v=5">
+<script src="/assets/site.js?v=5" defer></script>
 {jsonld(page, L)}
 </head>
 <body>
@@ -520,7 +554,6 @@ def p_locations(L):
 
 def p_about(L):
     a = C["about"]
-    rules = "".join(f"<li>{E(loc(r, L))}</li>" for r in a["rules"])
     badges = "".join(f'<span class="badge">{E(loc(b, L))}</span>' for b in a["badges"])
     out = head("about", L, ("عن سناكد | SNAKD" if L == "ar" else "About | SNAKD"), t("about_who", L)) + header("about", L)
     out += f"""<main id="main">
@@ -530,7 +563,6 @@ def p_about(L):
 <div><p class="kicker">{E(loc(a['kicker'], L))}</p><h2 class="quote" style="color:var(--black)">{E(loc(a['title'], L))}</h2><p class="lead">{E(loc(a['body'], L))}</p>
 <div class="badges">{badges}</div></div>
 </div></section>
-<section class="soft"><div class="wrap"><p class="kicker">{'قواعدنا' if L == 'ar' else 'House rules'}</p><ol class="manifesto">{rules}</ol></div></section>
 <section class="red"><div class="wrap"><p class="quote">{E(loc(a['share'], L))}</p>
 <p class="display" style="font-size:clamp(28px,4vw,44px);margin-top:28px">{t('hero_1', L)} {t('hero_2', L)}</p>
 <div class="ctas" style="margin-top:28px;display:flex;gap:12px;flex-wrap:wrap"><a class="btn" style="background:var(--black);color:var(--white)" href="{url('order', L)}" data-order>{t('order_now', L)} <span class="arrow"><svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
@@ -602,6 +634,19 @@ def p_survey(L):
 <legend><span class="q-n">{t('sv_step', L)} <span class="num">{k + 1}</span> {t('sv_of', L)} <span class="num">{n}</span></span>{E(loc({'ar': q[0], 'en': q[1]}, L))}</legend>
 {body}
 </fieldset>"""
+    flavours = ("، " if L == "ar" else ", ").join(
+        E(loc(i["name"], L)).replace("فشار ", "").replace(" Popcorn", "") for i in ITEMS if i.get("cat") == "popcorn")
+    steps += f"""<fieldset class="step step-v" data-step="{n + 1}" data-voucher hidden>
+<legend><span class="q-n">{t('vc_one', L)}</span>{t('vc_step', L)}</legend>
+<p class="vc-intro">{t('vc_intro', L)}</p>
+<p class="vc-flav"><b>{t('vc_flavours', L)}</b> {flavours}</p>
+<label class="fld" for="vc-name">{t('vc_name', L)}</label>
+<input class="inp" id="vc-name" name="vc_name" type="text" autocomplete="name" maxlength="40" required>
+<label class="fld" for="vc-phone">{t('vc_phone', L)}</label>
+<input class="inp num" id="vc-phone" name="vc_phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="05XXXXXXXX" dir="ltr" maxlength="16" required>
+<label class="chk"><input type="checkbox" id="vc-consent" name="vc_consent"><span>{t('vc_consent', L)}</span></label>
+<button type="button" class="linkbtn" id="vc-skip">{t('vc_skip', L)}</button>
+</fieldset>"""
     endpoint = "" if PREVIEW and not S.get("survey_endpoint") else S.get("survey_endpoint", "")
     preview_note = f'<p class="notice">{t("sv_preview", L)}</p>' if PREVIEW and not S.get("survey_endpoint") else ""
     out = head("survey", L, ("رأيك يفرق معنا | SNAKD سناكد" if L == "ar" else "Feedback | SNAKD"), t("sv_lead", L)) + header("survey", L)
@@ -616,29 +661,68 @@ def p_survey(L):
 <p class="sv-error" id="sv-error" role="alert" hidden></p>
 <div class="sv-nav">
 <button type="button" class="btn btn-line" id="sv-back" hidden>{t('sv_back', L)}</button>
-<button type="button" class="btn btn-red" id="sv-next" data-next="{t('sv_next', L)}" data-send="{t('sv_send', L)}" data-sending="{t('sv_sending', L)}">{t('sv_next', L)} <span class="arrow">{ARROW}</span></button>
+<button type="button" class="btn btn-red" id="sv-next" data-next="{t('sv_next', L)}" data-send="{t('vc_get', L)}" data-sending="{t('sv_sending', L)}">{t('sv_next', L)} <span class="arrow">{ARROW}</span></button>
 </div>
 <p class="muted sv-priv">{t('sv_privacy', L)} <a href="{url('privacy', L)}">{T['nav']['privacy'][0 if L == 'ar' else 1]}</a></p>
 </form>
 <div class="sv-done" id="sv-done" hidden tabindex="-1">
 <p class="display sv-done-t">{t('sv_done_t', L)}</p><p class="lead">{t('sv_done', L)}</p>
+<div class="ticket" id="vc-card" hidden>
+<p class="ticket-k">{t('vc_title', L)}</p>
+<p class="ticket-msg" hidden></p>
+<p class="ticket-code num" dir="ltr"></p>
+<p class="ticket-meta"><span>{t('vc_for', L)} <b></b></span><span>{t('vc_until', L)} <b></b></span></p>
+<p class="ticket-show">{t('vc_show', L)}</p>
+<p class="muted ticket-shot">{t('vc_shot', L)}</p>
+</div>
+<p class="lead vc-recent" id="vc-recent" hidden></p>
 <div class="ctas"><a class="btn btn-red" href="{url('order', L)}" data-order>{t('order_snakd', L)} <span class="arrow">{ARROW}</span></a><a class="btn btn-line" href="{url('menu', L)}">{t('explore', L)}</a></div>
 </div>
-<div class="sv-done" id="sv-again" hidden><p class="lead">{t('sv_again', L)}</p><div class="ctas"><a class="btn btn-line" href="{url('home', L)}">{T['nav']['home'][0 if L == 'ar' else 1]}</a></div></div>
-<template id="sv-msgs"><span data-k="pick">{t('sv_pick', L)}</span><span data-k="err">{t('sv_err', L)}</span><span data-k="retry">{t('sv_retry', L)}</span></template>
+<div class="sv-done" id="sv-again" hidden><p class="lead">{t('sv_again', L)}</p><div id="vc-again"></div><div class="ctas"><a class="btn btn-line" href="{url('home', L)}">{T['nav']['home'][0 if L == 'ar' else 1]}</a></div></div>
+<template id="sv-msgs"><span data-k="pick">{t('sv_pick', L)}</span><span data-k="err">{t('sv_err', L)}</span><span data-k="retry">{t('sv_retry', L)}</span><span data-k="name">{t('vc_err_name', L)}</span><span data-k="phone">{t('vc_err_phone', L)}</span><span data-k="consent">{t('vc_err_consent', L)}</span><span data-k="existing">{t('vc_existing', L)}</span><span data-k="recent">{t('vc_recent', L)}</span><span data-k="nextlabel">{t('sv_next', L)}</span></template>
 </div>
 </main>
 """
     return out + page_end(L)
 
 
-BUILDERS = {"home": p_home, "menu": p_menu, "order": p_order, "locations": p_locations, "about": p_about, "privacy": p_privacy, "survey": p_survey}
+def p_staff(L):
+    endpoint = S.get("survey_endpoint", "")
+    out = head("staff", L, ("كود الفشار | SNAKD سناكد" if L == "ar" else "Popcorn code | SNAKD"), t("st_lead", L))
+    out = out.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex,nofollow">', 1)
+    out += header("staff", L)
+    msgs = "".join(f'<span data-k="{k}">{t("st_" + k, L)}</span>' for k in
+                   ["valid", "done", "used", "expired", "nf", "badpin", "locked", "nopin", "net", "redeem", "confirm", "name", "phone", "on", "until_l"] if ("st_" + k) in T)
+    out += f"""<main id="main">
+<div class="wrap sv-wrap">
+<div class="page-head sv-head"><h1 class="display">{t('st_title', L)}</h1><p class="lead">{t('st_lead', L)}</p></div>
+<form class="staff" id="staff" data-endpoint="{E(endpoint)}" data-lang="{L}" novalidate>
+<div id="st-pin-box">
+<label class="fld" for="st-pin">{t('st_pin', L)}</label>
+<input class="inp num" id="st-pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" dir="ltr">
+</div>
+<label class="fld" for="st-code">{t('st_code', L)}</label>
+<div class="st-code" dir="ltr"><span class="num">SNK-</span><input class="inp num" id="st-code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="9" required></div>
+<button type="submit" class="btn btn-red st-go" id="st-check">{t('st_check', L)}</button>
+<div class="st-res" id="st-res" role="status" aria-live="polite" hidden></div>
+<button type="button" class="btn btn-red st-go" id="st-redeem" data-a="{t('st_redeem', L)}" data-b="{t('st_confirm', L)}" hidden>{t('st_redeem', L)}</button>
+<p class="st-ask muted" id="st-ask" hidden>{t('st_ask', L)}</p>
+<button type="button" class="linkbtn" id="st-forget" hidden>{t('st_forget', L)}</button>
+</form>
+<template id="st-msgs">{msgs}<span data-k="until">{t('vc_until', L)}</span></template>
+</div>
+</main>
+"""
+    return out + page_end(L)
+
+
+BUILDERS = {"home": p_home, "menu": p_menu, "order": p_order, "locations": p_locations, "about": p_about, "privacy": p_privacy, "survey": p_survey, "staff": p_staff}
 
 def main():
     written = []
-    pages = [p for p in PAGES if p != "survey" or SURVEY_ON]
+    pages = [p for p in PAGES if p not in ("survey", "staff") or SURVEY_ON]
     if not SURVEY_ON:  # never leave a survey page online without a working endpoint
-        for d in (ROOT / "survey", ROOT / "en" / "survey"):
+        for d in (ROOT / "survey", ROOT / "en" / "survey", ROOT / "staff", ROOT / "en" / "staff"):
             if (d / "index.html").exists():
                 (d / "index.html").unlink(); d.rmdir()
     for L in ("ar", "en"):
@@ -652,7 +736,7 @@ def main():
         f'<url><loc>{SITE}{url(p, L)}</loc>'
         f'<xhtml:link rel="alternate" hreflang="ar" href="{SITE}{url(p, "ar")}"/>'
         f'<xhtml:link rel="alternate" hreflang="en" href="{SITE}{url(p, "en")}"/></url>\n'
-        for L in ("ar", "en") for p in pages)
+        for L in ("ar", "en") for p in pages if p != "staff")
     (ROOT / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
         'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + urls + "</urlset>\n", encoding="utf-8")

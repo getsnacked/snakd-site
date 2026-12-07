@@ -1,5 +1,14 @@
 # SNAKD website changelog
 
+## 2026-12-07 (night): free popcorn voucher + About cleanup (branch `final-phase1`, awaiting approval)
+- Survey gains an optional last step: name, Saudi mobile, consent → free popcorn code (any flavour, pick up at the window). 30-day limit per number, valid 7 days. Ticket shown on screen and kept on the device until it expires.
+- New staff page `/staff/` + `/en/staff/` (PIN, check, two-tap redeem, masked phone); noindex, robots-blocked, not in sitemap or nav.
+- Apps Script v2 deployed (same URL; old site keeps working): Vouchers tab, dashboard rows, PIN in Script properties, Sheets-only scope, 6-month auto-delete of voucher rows.
+- Privacy page and survey note updated for name/phone collection.
+- Survey timer now counts from the first visit, so reloading near the end can't trigger "too fast".
+- About page: "قواعدنا / House rules" section removed (owner request); text kept in content.json.
+- Tests: 23 backend checks, 26 browser checks, axe 0 violations on all pages and voucher/staff states; live test on the real sheet passed.
+
 ## 2026-12-07 (night): PR #4 merged to `main` (owner approved), live on getsnacked.app
 - Verified live: official logo, 5-meal carousel, no prices, no Ninja, red footer, survey pages (AR/EN) connected to the bader@getsnacked.app sheet.
 - Rollback: revert merge commit d2b704a.
