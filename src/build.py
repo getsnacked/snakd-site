@@ -1,0 +1,507 @@
+#!/usr/bin/env python3
+"""Build the SNAKD brand website from src/content.json.
+
+Usage:  python3 src/build.py
+Writes static HTML for every page in Arabic (/) and English (/en/), plus sitemap.xml.
+Standard library only. No other dependencies.
+"""
+import html, json, os, pathlib
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+C = json.loads((ROOT / "src" / "content.json").read_text(encoding="utf-8"))
+S = C["settings"]
+SITE = S["site_url"].rstrip("/")
+E = lambda s: html.escape(str(s), quote=True)
+
+PAGES = ["home", "menu", "order", "locations", "about", "privacy"]
+SLUG = {"home": "", "menu": "menu/", "order": "order/", "locations": "locations/", "about": "about/", "privacy": "privacy/"}
+
+T = {
+    "nav": {"home": ("الرئيسية", "Home"), "menu": ("المنيو", "Menu"), "order": ("اطلب الحين", "Order Now"),
+            "locations": ("فروعنا", "Locations"), "about": ("عن سناكد", "About Us"), "privacy": ("الخصوصية", "Privacy")},
+    "order_now": ("اطلب الحين", "Order Now"),
+    "explore": ("شوف المنيو", "Explore the Menu"),
+    "skip": ("تخطَّ إلى المحتوى", "Skip to content"),
+    "menu_btn": ("القائمة", "Menu"),
+    "lang_other": ("English", "عربي"),
+    "kicker": ("سناك سعودي، من قلب الرياض", "A Saudi snack brand, born in Riyadh"),
+    "hero_1": ('خلك <span class="latin">SNAKD.</span>', "Get SNAKD."),
+    "hero_2": ("اختار الوناسة.", "Choose happier."),
+    "hero_lead": ("فشار طازج، ناتشوز، بونلس وسلاش. اطلب من تطبيقك المفضل أو تعال للشباك.",
+                  "Fresh popcorn, nachos, boneless and slushes. Order on your favourite app or come to our window."),
+    "hero_tag": ("سناكد كومبو", "SNAKD Combo"),
+    "strip": (["طبق من السعادة", "معتمد من القروب", "لذيذ زيادة", "خلك SNAKD"],
+              ["A bowl of happiness", "Group chat approved", "Too good", "Get SNAKD"]),
+    "fav_kicker": ("من مطبخنا", "From our kitchen"),
+    "fav_title": ("المفضلين", "The favourites"),
+    "full_menu": ("المنيو كامل", "Full menu"),
+    "order_kicker": ("التوصيل", "Delivery"),
+    "order_title": ("اطلب من أي مكان", "Order anywhere"),
+    "order_lead": ("سناكد موجود على تطبيقاتك المفضلة. اختر واحد وخلّ الباقي علينا.",
+                   "SNAKD is on your favourite delivery apps. Pick one and we'll do the rest."),
+    "order_on": ("اطلب من", "Order on"),
+    "open": ("افتح", "Open"),
+    "visit": ("تعال للشباك", "Visit our window"),
+    "visit_sub": ("استلم بنفسك", "Pick it up yourself"),
+    "directions": ("الاتجاهات", "Directions"),
+    "apps_note": ("الطلب والدفع والتوصيل تتم داخل تطبيق التوصيل.", "Ordering, payment and delivery happen inside the delivery app."),
+    "find_kicker": ("زورنا", "Visit us"),
+    "find_title": ("تعال للشباك", "Find us"),
+    "all_locations": ("كل الفروع", "All locations"),
+    "get_directions": ("افتح في خرائط قوقل", "Get directions"),
+    "takeaway": ("استلام", "Takeaway"),
+    "dine_in": ("جلسات", "Dine-in"),
+    "delivery": ("توصيل عبر التطبيقات", "Delivery via apps"),
+    "follow_kicker": ("تابعنا", "Follow us"),
+    "follow_title": ("خلك قريب", "Stay close"),
+    "about_more": ("قصتنا", "Our story"),
+    "kcal": ("سعرة", "kcal"),
+    "sar": ("ريال", "SAR"),
+    "calories": ("السعرات", "Calories"),
+    "allergens": ("مسببات الحساسية", "Allergens"),
+    "ask_staff": ("اسأل فريقنا", "Ask our team"),
+    "per_serving": ("للحصة", "per serving"),
+    "tag": {"new": ("جديد", "New"), "bestseller": ("الأكثر طلباً", "Bestseller"), "signature": ("توقيع سناكد", "Signature")},
+    "menu_title": ("المنيو", "The Menu"),
+    "menu_lead": ("كل شي ينطلب من تطبيقات التوصيل أو من الشباك.", "Everything here can be ordered on our delivery apps or at our window."),
+    "price_note": ("الأسعار بالريال السعودي وشاملة ضريبة القيمة المضافة، وهي أسعار الطلب من الشباك. قد تختلف الأسعار والتوفر في تطبيقات التوصيل.",
+                   "Prices are in Saudi riyals, include VAT and apply at our window. Prices and availability on delivery apps may differ."),
+    "kcal_note": ("السعرات تقريبية لكل حصة. يحتاج البالغ تقريباً 2000 سعرة في اليوم، وقد تختلف الاحتياجات من شخص لآخر.",
+                  "Calories are approximate, per serving. Adults need around 2,000 calories a day; individual needs vary."),
+    "allergen_note": ("يتم تحضير الأكل في مطبخ يتعامل مع الجلوتين، القمح، البيض، الحليب، الصويا والمكسرات. إذا عندك حساسية، كلّم فريقنا قبل الطلب.",
+                      "Our kitchen handles gluten, wheat, egg, milk, soy and nuts. If you have an allergy, talk to our team before ordering."),
+    "close": ("إغلاق", "Close"),
+    "details": ("التفاصيل", "details"),
+    "order_page_title": ("اطلب الحين", "Order Now"),
+    "order_page_lead": ("اختر تطبيق التوصيل، أو تعال للشباك واستلم بنفسك.", "Choose a delivery app, or come to our window and pick it up."),
+    "loc_title": ("فروعنا", "Locations"),
+    "loc_lead": ("مكان واحد اليوم، والجاي أكثر.", "One spot today. More on the way."),
+    "about_title": ("عن سناكد", "About SNAKD"),
+    "about_who": ("سناكد علامة سعودية للسناك، انولدت في الرياض. فشار طازج، ناتشوز، بونلس، جوانب مقرمشة وسلاش، مصنوعة للمشاركة.",
+                  "SNAKD is a Saudi snack brand born in Riyadh. Fresh popcorn, nachos, boneless, crispy sides and slushes, made for sharing."),
+    "contact": ("تواصل", "Contact"),
+    "explore": ("شوف المنيو", "Explore the Menu"),
+    "footer_line": ("سناك سعودي، من قلب الرياض.", "A Saudi snack brand, born in Riyadh."),
+    "rights": ("جميع الحقوق محفوظة", "All rights reserved"),
+    "legacy": ("استبيان الفشار متوقف حالياً. شكراً لك! تقدر تطلب من هنا.", "The popcorn survey is paused for now. Thank you! You can order right here."),
+    "privacy_title": ("الخصوصية", "Privacy"),
+    "privacy": (
+        [("ما نجمعه", "هذا الموقع لا يطلب اسمك أو رقمك أو أي بيانات شخصية، ولا يستخدم أدوات تتبّع أو إعلانات."),
+         ("على جهازك", "نحفظ اختيار اللغة فقط في متصفحك، عشان يفتح لك الموقع بنفس اللغة المرة الجاية. تقدر تمسحه من إعدادات المتصفح."),
+         ("الروابط الخارجية", "أزرار الطلب تنقلك لتطبيقات التوصيل، وروابط التواصل تنقلك لحساباتنا. هذي الخدمات لها سياسات خصوصية خاصة فيها."),
+         ("تواصل معنا", "لأي سؤال عن الخصوصية راسلنا على الإيميل بالأسفل.")],
+        [("What we collect", "This website does not ask for your name, number or any personal data, and it uses no tracking or advertising tools."),
+         ("On your device", "We only store your language choice in your browser, so the site opens in the same language next time. You can clear it in your browser settings."),
+         ("Links to other services", "Order buttons take you to delivery apps and social links take you to our accounts. Those services have their own privacy policies."),
+         ("Contact us", "For any privacy question, email us at the address below.")]),
+}
+
+def t(key, L):
+    v = T[key]
+    return v[0] if L == "ar" else v[1]
+
+def loc(d, L):
+    return d.get(L) or d.get("en") or ""
+
+def url(page, L):
+    return ("/" if L == "ar" else "/en/") + SLUG[page]
+
+def ar_digits(n):
+    return str(n)
+
+def img_tag(photo, alt, sizes="(max-width:560px) 50vw, 280px", eager=False):
+    if not photo:
+        return None
+    big = ROOT / "img" / f"{photo}-960.webp"
+    srcset = f"/img/{photo}-480.webp 480w" + (f", /img/{photo}-640.webp 640w, /img/{photo}-960.webp 960w" if big.exists() else "")
+    load = ('fetchpriority="high"' if eager == "high" else 'decoding="async"') if eager else 'loading="lazy" decoding="async"'
+    return f'<img src="/img/{photo}-480.webp" srcset="{srcset}" sizes="{sizes}" width="480" height="480" alt="{E(alt)}" {load}>'
+
+PARTNERS = [p for p in C["partners"] if p["active"] and p["url"]]
+SOCIAL = [s for s in C["social"] if s["active"] and s["url"]]
+ITEMS = C["items"]
+CATS = C["categories"]
+STORES = C["stores"]
+
+# ---------- pieces ----------
+def head(page, L, title, desc):
+    alt_ar, alt_en = SITE + url(page, "ar"), SITE + url(page, "en")
+    canon = alt_ar if L == "ar" else alt_en
+    og_locale = "ar_SA" if L == "ar" else "en_US"
+    return f"""<!doctype html>
+<html lang="{L}" dir="{'rtl' if L == 'ar' else 'ltr'}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{E(title)}</title>
+<meta name="description" content="{E(desc)}">
+<link rel="canonical" href="{canon}">
+<link rel="alternate" hreflang="ar" href="{alt_ar}">
+<link rel="alternate" hreflang="en" href="{alt_en}">
+<link rel="alternate" hreflang="x-default" href="{alt_ar}">
+<meta name="theme-color" content="#E5302A">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="/icons/favicon-64.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SNAKD">
+<meta property="og:url" content="{canon}">
+<meta property="og:title" content="{E(title)}">
+<meta property="og:description" content="{E(desc)}">
+<meta property="og:image" content="{SITE}/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="{og_locale}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="{SITE}/og-image.jpg">
+<link rel="preload" href="/assets/{'cairo-arabic-900-normal-DrpAh93K' if L == 'ar' else 'anton-latin-400-normal-CgrieXVz'}.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=1">
+<script src="/assets/site.js?v=1" defer></script>
+{jsonld(page, L)}
+</head>
+<body>
+<a class="skip" href="#main">{t('skip', L)}</a>
+"""
+
+def jsonld(page, L):
+    st = STORES[0]
+    data = {
+        "@context": "https://schema.org", "@type": "FastFoodRestaurant", "@id": SITE + "/#restaurant",
+        "name": "SNAKD", "alternateName": "سناكد", "url": SITE + "/",
+        "logo": SITE + "/icons/icon-512.png", "image": SITE + "/og-image.jpg",
+        "description": loc({"ar": T["about_who"][0], "en": T["about_who"][1]}, L),
+        "servesCuisine": ["Snacks", "Popcorn"], "currenciesAccepted": "SAR", "email": S["email"],
+        "address": {"@type": "PostalAddress", "addressLocality": "Riyadh", "addressCountry": "SA"},
+        "hasMap": st["maps_url"], "hasMenu": SITE + url("menu", L),
+        "sameAs": [s["url"] for s in SOCIAL],
+    }
+    if st["address"]["en"]:
+        data["address"]["streetAddress"] = st["address"]["en"]
+    if st["phone"]:
+        data["telephone"] = st["phone"]
+    if page == "menu":
+        data["hasMenu"] = {"@type": "Menu", "inLanguage": L, "hasMenuSection": [
+            {"@type": "MenuSection", "name": loc(c["name"], L), "hasMenuItem": [
+                dict({"@type": "MenuItem", "name": loc(i["name"], L), "description": loc(i["desc"], L)},
+                     **({"offers": {"@type": "Offer", "price": i["price"], "priceCurrency": "SAR"}} if S["show_prices"] else {}),
+                     **({"nutrition": {"@type": "NutritionInformation", "calories": f"{i['kcal']} calories"}} if i["kcal"] else {}))
+                for i in ITEMS if i["cat"] == c["id"]]} for c in CATS]}
+    return '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "</script>"
+
+def header(page, L):
+    links = "".join(f'<a href="{url(p, L)}"{" aria-current=page" if p == page else ""}>{T["nav"][p][0 if L == "ar" else 1]}</a>'
+                    for p in ["home", "menu", "locations", "about"])
+    other = "en" if L == "ar" else "ar"
+    lang = f'<a class="lang" href="{url(page, other)}" hreflang="{other}" lang="{other}" data-lang-switch="{other}">{t("lang_other", L)}</a>'
+    dlinks = "".join(f'<a class="d-link" href="{url(p, L)}"{" aria-current=page" if p == page else ""}>{T["nav"][p][0 if L == "ar" else 1]}</a>'
+                     for p in ["home", "menu", "order", "locations", "about"])
+    soc = "".join(f'<a class="btn btn-line btn-sm" href="{E(s["url"])}" rel="noopener" target="_blank">{E(s["name"])}</a>' for s in SOCIAL)
+    return f"""<header class="hdr">
+<div class="wrap">
+<a class="logo" href="{url('home', L)}"><img src="/img/logo-192.webp" srcset="/img/logo-192.webp 192w, /img/logo-384.webp 384w" sizes="86px" width="192" height="160" alt="SNAKD"></a>
+<nav class="nav" aria-label="{'الرئيسية' if L == 'ar' else 'Main'}">{links}</nav>
+{lang}
+<a class="btn btn-red btn-sm order-cta" href="{url('order', L)}" data-order>{t('order_now', L)}</a>
+<button class="menu-btn" type="button" aria-expanded="false" aria-controls="drawer"><span></span><b class="sr">{t('menu_btn', L)}</b></button>
+</div>
+</header>
+<div class="drawer" id="drawer">
+{dlinks}
+<div class="d-foot">{lang.replace('class="lang"', 'class="btn btn-line btn-sm"')}{soc}</div>
+</div>
+"""
+
+def partner_rows(L, with_visit=True):
+    rows = []
+    for p in PARTNERS:
+        name = loc(p["name"], L)
+        logo = f'<img src="{E(p["logo"])}" alt="" width="48" height="48">' if p["logo"] else E(name[0])
+        rows.append(f'<a class="partner" href="{E(p["url"])}" rel="noopener" target="_blank" data-partner="{p["id"]}">'
+                    f'<span class="pl" aria-hidden="true">{logo}</span>'
+                    f'<span class="pt"><small>{t("order_on", L)}</small><b>{E(name)}</b></span>'
+                    f'<span class="go">{t("open", L)} <span class="arrow">→</span></span></a>')
+    if with_visit:
+        st = STORES[0]
+        rows.append(f'<a class="partner visit" href="{E(st["maps_url"])}" rel="noopener" target="_blank" data-partner="maps">'
+                    f'<span class="pl" aria-hidden="true">●</span>'
+                    f'<span class="pt"><small>{t("visit_sub", L)}</small><b>{t("visit", L)}</b></span>'
+                    f'<span class="go">{t("directions", L)} <span class="arrow">→</span></span></a>')
+    return "".join(rows)
+
+def order_dialog(L):
+    return f"""<dialog class="od" id="order-dialog" aria-labelledby="od-h">
+<button class="x" type="button" data-close aria-label="{t('close', L)}">×</button>
+<div class="in">
+<p class="kicker">{t('order_kicker', L)}</p>
+<h2 class="display" id="od-h">{t('order_title', L)}</h2>
+<p class="muted" style="margin:6px 0 18px">{t('order_page_lead', L)}</p>
+<div class="partners">{partner_rows(L)}</div>
+<p class="fine">{t('apps_note', L)}</p>
+</div>
+</dialog>
+"""
+
+def footer(L):
+    nav = "".join(f'<li><a href="{url(p, L)}">{T["nav"][p][0 if L == "ar" else 1]}</a></li>' for p in ["home", "menu", "order", "locations", "about"])
+    soc = "".join(f'<li><a href="{E(s["url"])}" rel="noopener" target="_blank">{E(s["name"])}</a></li>' for s in SOCIAL)
+    apps = "".join(f'<li><a href="{E(p["url"])}" rel="noopener" target="_blank" data-partner="{p["id"]}">{E(loc(p["name"], L))}</a></li>' for p in PARTNERS)
+    st = STORES[0]
+    hours = f'<li>{E(loc(st["hours"], L))}</li>' if loc(st["hours"], L) else ""
+    phone = f'<li><a href="tel:{E(st["phone"])}" class="num">{E(st["phone"])}</a></li>' if st["phone"] else ""
+    other = "en" if L == "ar" else "ar"
+    return f"""<footer class="ftr">
+<div class="wrap">
+<div class="cols">
+<div class="brand"><a class="logo" href="{url('home', L)}"><img src="/img/logo-192.webp" srcset="/img/logo-192.webp 192w, /img/logo-384.webp 384w" sizes="96px" width="192" height="160" alt="SNAKD" loading="lazy"></a>
+<p class="tag-line">{t('footer_line', L)}</p></div>
+<div><h2>SNAKD</h2><ul>{nav}</ul></div>
+<div><h2>{t('order_on', L)}</h2><ul>{apps}</ul></div>
+<div><h2>{t('contact', L)}</h2><ul>{soc}<li><a href="mailto:{S['email']}" class="num">{S['email']}</a></li>{phone}{hours}
+<li><a href="{E(st['maps_url'])}" rel="noopener" target="_blank">{E(loc(st['name'], L))}</a></li></ul></div>
+</div>
+<div class="bottom"><span>© <span class="num">{S['year']}</span> SNAKD. {t('rights', L)}.</span>
+<span><a href="{url('privacy', L)}">{T['nav']['privacy'][0 if L == 'ar' else 1]}</a> · <a href="{url('home', other)}" hreflang="{other}" lang="{other}" data-lang-switch="{other}">{t('lang_other', L)}</a></span></div>
+</div>
+</footer>
+"""
+
+def price_html(i, L):
+    if not S["show_prices"]:
+        return ""
+    return f'<span class="price num">{i["price"]} {t("sar", L)}</span>' if L == "ar" else f'<span class="price num">SAR {i["price"]}</span>'
+
+def card(i, L, sizes="(max-width:560px) 50vw, 280px", eager=False):
+    name, desc = loc(i["name"], L), loc(i["desc"], L)
+    tags = "".join(f'<span class="tag {g}">{T["tag"][g][0 if L == "ar" else 1]}</span>' for g in i["tags"])
+    im = img_tag(i["photo"], name, sizes, eager)
+    ph = f'<span class="ph">{im}</span>' if im else f'<span class="ph type" aria-hidden="true"><b>{E(name)}</b></span>'
+    kcal = f'<span class="kcal num">{i["kcal"]} {t("kcal", L)}</span>' if i["kcal"] else ""
+    im_big = img_tag(i["photo"], name, "(max-width:640px) 100vw, 380px")
+    pd_ph = f'<div class="ph">{im_big}</div>' if im_big else f'<div class="ph type" aria-hidden="true"><b>{E(name)}</b></div>'
+    kc = f'{i["kcal"]} {t("kcal", L)} {t("per_serving", L)}' if i["kcal"] else t("ask_staff", L)
+    al = loc(i["allergens"], L) if i["allergens"] else t("ask_staff", L)
+    pr = f'<p style="margin:0">{price_html(i, L)}</p>' if S["show_prices"] else ""
+    more = f"""<div class="more">{pd_ph}<div class="bd">
+<h3 class="pd-title">{E(name)}</h3><p class="ds">{E(desc)}</p>{pr}
+<dl><dt>{t('calories', L)}</dt><dd>{E(kc)}</dd><dt>{t('allergens', L)}</dt><dd>{E(al)}</dd></dl>
+<a class="btn btn-red" href="{url('order', L)}" data-order>{t('order_now', L)}</a></div></div>"""
+    return f"""<article class="card" data-id="{i['id']}">
+<span class="tags">{tags}</span>{ph}
+<div class="bd"><h3>{E(name)}</h3><p class="ds">{E(desc)}</p><p class="meta">{price_html(i, L)}{kcal}</p></div>
+<button class="hit" type="button" aria-haspopup="dialog"><span class="sr">{E(name)}: {t('details', L)}</span></button>
+{more}</article>"""
+
+def product_dialog(L):
+    return f"""<dialog class="pd" id="product-dialog" aria-labelledby="pd-h">
+<button class="x" type="button" data-close aria-label="{t('close', L)}">×</button>
+<div class="slot"></div>
+</dialog>
+"""
+
+def store_card(st, L, heading="h3"):
+    name = loc(st["name"], L)
+    photo = f'<img src="{E(st["photo"])}" alt="{E(name)}" loading="lazy">' if st["photo"] else '<span class="big latin">SNAKD<br><span>RIYADH</span></span>'
+    lines = []
+    if loc(st["address"], L):
+        lines.append(f'<li><span class="ic" aria-hidden="true">⌖</span><span>{E(loc(st["address"], L))}</span></li>')
+    else:
+        lines.append(f'<li><span class="ic" aria-hidden="true">⌖</span><span>{E(loc(st["city"], L))}</span></li>')
+    if loc(st["hours"], L):
+        lines.append(f'<li><span class="ic" aria-hidden="true">◷</span><span>{E(loc(st["hours"], L))}</span></li>')
+    if st["phone"]:
+        lines.append(f'<li><span class="ic" aria-hidden="true">☎</span><a class="num" href="tel:{E(st["phone"])}">{E(st["phone"])}</a></li>')
+    chips = [t("takeaway", L)] if st["services"].get("takeaway") else []
+    if st["services"].get("dine_in"):
+        chips.append(t("dine_in", L))
+    chips.append(t("delivery", L))
+    chip_html = "".join(f'<span class="chip">{c}</span>' for c in chips)
+    return f"""<article class="store">
+<div class="ph">{photo}</div>
+<div class="bd">
+<{heading}>{E(name)}</{heading}>
+<ul>{''.join(lines)}</ul>
+<div style="display:flex;flex-wrap:wrap;gap:8px">{chip_html}</div>
+<div class="acts"><a class="btn btn-red" href="{E(st['maps_url'])}" rel="noopener" target="_blank" data-partner="maps">{t('get_directions', L)} <span class="arrow">→</span></a>
+<a class="btn btn-line" href="{url('order', L)}" data-order>{t('order_now', L)}</a></div>
+</div>
+</article>"""
+
+def social_block(L):
+    return "".join(f'<a class="soc" href="{E(s["url"])}" rel="noopener" target="_blank" data-social="{s["id"]}"><span><b>{E(s["name"])}</b><small>{E(s["handle"])}</small></span><span class="go arrow" aria-hidden="true">→</span></a>' for s in SOCIAL)
+
+def page_end(L, product=False):
+    return order_dialog(L) + (product_dialog(L) if product else "") + footer(L) + "</body>\n</html>\n"
+
+# ---------- pages ----------
+def p_home(L):
+    feat = [i for i in ITEMS if i["featured"]][:8]
+    strip_words = T["strip"][0 if L == "ar" else 1] * 4
+    strip = "".join(f"<span>{E(w)}</span><span aria-hidden=\"true\">✦</span>" for w in strip_words)
+    a = C["about"]
+    st = STORES[0]
+    out = head("home", L, "SNAKD سناكد | " + ("سناك سعودي من الرياض" if L == "ar" else "Saudi snack brand, Riyadh"),
+               t("hero_lead", L)) + header("home", L)
+    out += f"""<main id="main">
+<div class="wrap"><p class="notice" id="legacy" hidden>{t('legacy', L)}</p></div>
+<section class="hero">
+<div class="wrap">
+<div>
+<p class="kicker">{t('kicker', L)}</p>
+<h1 class="display">{t('hero_1', L)}<br><span class="r">{t('hero_2', L)}</span></h1>
+<p class="lead">{t('hero_lead', L)}</p>
+<div class="ctas"><a class="btn btn-red" href="{url('order', L)}" data-order>{t('order_now', L)} <span class="arrow">→</span></a>
+<a class="btn btn-line" href="{url('menu', L)}">{t('explore', L)}</a></div>
+</div>
+<div class="hero-img"><img src="/img/hero-720.webp" srcset="/img/hero-560.webp 560w, /img/hero-720.webp 720w, /img/hero-960.webp 960w, /img/hero-1254.webp 1254w" sizes="(max-width:900px) calc(100vw - 40px), 560px" width="720" height="720" alt="{'سناكد كومبو: فشار، ناتشوز، أصابع موزاريلا وبونلس' if L == 'ar' else 'SNAKD Combo: popcorn, nachos, mozzarella sticks and boneless wings'}" fetchpriority="high">
+<span class="hero-tag"><b>●</b> {t('hero_tag', L)}</span></div>
+</div>
+</section>
+<div class="strip" aria-hidden="true"><div class="run">{strip}</div></div>
+
+<section aria-labelledby="fav-h">
+<div class="wrap">
+<div class="sec-head"><div><p class="kicker">{t('fav_kicker', L)}</p><h2 class="display" id="fav-h">{t('fav_title', L)}</h2></div>
+<a class="btn btn-line" href="{url('menu', L)}">{t('full_menu', L)} <span class="arrow">→</span></a></div>
+<div class="grid">{''.join(card(i, L) for i in feat)}</div>
+</div>
+</section>
+
+<section class="dark on-dark" aria-labelledby="ord-h">
+<div class="wrap split">
+<div><p class="kicker">{t('order_kicker', L)}</p><h2 class="display" id="ord-h" style="font-size:clamp(44px,6vw,76px)">{t('order_title', L)}</h2>
+<p class="lead">{t('order_lead', L)}</p></div>
+<div class="partners">{partner_rows(L, with_visit=False)}</div>
+</div>
+</section>
+
+<section aria-labelledby="find-h">
+<div class="wrap">
+<div class="sec-head"><div><p class="kicker">{t('find_kicker', L)}</p><h2 class="display" id="find-h">{t('find_title', L)}</h2></div>
+<a class="btn btn-line" href="{url('locations', L)}">{t('all_locations', L)} <span class="arrow">→</span></a></div>
+{store_card(st, L)}
+</div>
+</section>
+
+<section class="red" aria-labelledby="ab-h">
+<div class="wrap">
+<p class="kicker" style="color:var(--white)">{E(loc(a['kicker'], L))}</p>
+<h2 class="quote" id="ab-h">{E(loc(a['title'], L))}</h2>
+<p class="lead" style="color:var(--white)">{E(loc(a['body'], L))}</p>
+<div class="ctas" style="margin-top:24px"><a class="btn btn-line" href="{url('about', L)}" style="color:var(--white)">{t('about_more', L)} <span class="arrow">→</span></a></div>
+</div>
+</section>
+
+<section aria-labelledby="soc-h">
+<div class="wrap">
+<div class="sec-head"><div><p class="kicker">{t('follow_kicker', L)}</p><h2 class="display" id="soc-h">{t('follow_title', L)}</h2></div></div>
+<div class="social">{social_block(L)}</div>
+</div>
+</section>
+</main>
+"""
+    return out + page_end(L, product=True)
+
+def p_menu(L):
+    chips = "".join(f'<a href="#{c["id"]}">{E(loc(c["name"], L))}</a>' for c in CATS)
+    blocks = ""
+    for n, c in enumerate(CATS):
+        its = [i for i in ITEMS if i["cat"] == c["id"]]
+        if not its:
+            continue
+        blocks += f'<div class="cat-block" id="{c["id"]}"><h2 class="display">{E(loc(c["name"], L))}</h2><div class="grid">{"".join(card(i, L, eager=("high" if (n == 0 and k == 0) else (n == 0 and k < 4))) for k, i in enumerate(its))}</div></div>'
+    notes = (f'<p>{t("price_note", L)}</p>' if S["show_prices"] else "") + f'<p>{t("kcal_note", L)}</p><p>{t("allergen_note", L)}</p>'
+    out = head("menu", L, ("المنيو | SNAKD سناكد" if L == "ar" else "Menu | SNAKD"),
+               ("منيو سناكد: فشار، ناتشوز، بونلس، جوانب وسلاش، مع السعرات ومسببات الحساسية." if L == "ar"
+                else "The SNAKD menu: popcorn, nachos, boneless, sides and slushes, with calories and allergens.")) + header("menu", L)
+    out += f"""<main id="main">
+<div class="wrap page-head"><p class="kicker">SNAKD</p><h1 class="display">{t('menu_title', L)}</h1><p class="lead">{t('menu_lead', L)}</p>
+<div class="ctas" style="margin-top:22px"><a class="btn btn-red" href="{url('order', L)}" data-order>{t('order_now', L)} <span class="arrow">→</span></a></div></div>
+<nav class="cats" aria-label="{'أقسام المنيو' if L == 'ar' else 'Menu categories'}"><div class="wrap">{chips}</div></nav>
+<div class="wrap">{blocks}<div class="note-box">{notes}</div></div>
+<div style="height:60px"></div>
+</main>
+"""
+    return out + page_end(L, product=True)
+
+def p_order(L):
+    out = head("order", L, ("اطلب الحين | SNAKD سناكد" if L == "ar" else "Order Now | SNAKD"), t("order_page_lead", L)) + header("order", L)
+    out += f"""<main id="main">
+<div class="wrap page-head" style="max-width:640px"><p class="kicker">{t('order_kicker', L)}</p><h1 class="display">{t('order_page_title', L)}</h1><p class="lead">{t('order_page_lead', L)}</p></div>
+<section style="padding-top:24px"><div class="wrap" style="max-width:640px">
+<div class="partners">{partner_rows(L)}</div>
+<p class="muted" style="font-size:14px;margin-top:16px">{t('apps_note', L)}</p>
+</div></section>
+</main>
+"""
+    return out + page_end(L)
+
+def p_locations(L):
+    cards = "".join(store_card(st, L, "h2") for st in STORES)
+    out = head("locations", L, ("فروعنا | SNAKD سناكد" if L == "ar" else "Locations | SNAKD"),
+               ("زور شباك سناكد في الرياض واستلم طلبك." if L == "ar" else "Visit the SNAKD window in Riyadh and pick up your order.")) + header("locations", L)
+    out += f"""<main id="main">
+<div class="wrap page-head"><p class="kicker">{t('find_kicker', L)}</p><h1 class="display">{t('loc_title', L)}</h1><p class="lead">{t('loc_lead', L)}</p></div>
+<section style="padding-top:28px"><div class="wrap" style="display:grid;gap:24px">{cards}</div></section>
+<section class="dark on-dark" style="padding:56px 0"><div class="wrap split">
+<div><p class="kicker">{t('order_kicker', L)}</p><h2 class="display" style="font-size:clamp(40px,5vw,64px)">{t('order_title', L)}</h2></div>
+<div class="partners">{partner_rows(L, with_visit=False)}</div></div></section>
+</main>
+"""
+    return out + page_end(L)
+
+def p_about(L):
+    a = C["about"]
+    rules = "".join(f"<li>{E(loc(r, L))}</li>" for r in a["rules"])
+    badges = "".join(f'<span class="badge">{E(loc(b, L))}</span>' for b in a["badges"])
+    out = head("about", L, ("عن سناكد | SNAKD" if L == "ar" else "About | SNAKD"), t("about_who", L)) + header("about", L)
+    out += f"""<main id="main">
+<div class="wrap page-head"><p class="kicker">{t('kicker', L)}</p><h1 class="display">{t('about_title', L)}</h1><p class="lead">{t('about_who', L)}</p></div>
+<section style="padding-top:32px"><div class="wrap split">
+<div class="img"><img src="/img/caramel-popcorn-960.webp" srcset="/img/caramel-popcorn-480.webp 480w, /img/caramel-popcorn-960.webp 960w" sizes="(max-width:860px) 100vw, 560px" width="960" height="960" fetchpriority="high" alt="{'علبة فشار سناكد عليها مانيفستو سناكد' if L == 'ar' else 'SNAKD popcorn box printed with the SNAKD manifesto'}"></div>
+<div><p class="kicker">{E(loc(a['kicker'], L))}</p><h2 class="quote" style="color:var(--black)">{E(loc(a['title'], L))}</h2><p class="lead">{E(loc(a['body'], L))}</p>
+<div class="badges">{badges}</div></div>
+</div></section>
+<section class="dark"><div class="wrap"><p class="kicker">{'قواعدنا' if L == 'ar' else 'House rules'}</p><ol class="manifesto">{rules}</ol></div></section>
+<section class="red"><div class="wrap"><p class="quote">{E(loc(a['share'], L))}</p>
+<p class="display" style="font-size:clamp(28px,4vw,44px);margin-top:28px;color:var(--black)">{t('hero_1', L)} {t('hero_2', L)}</p>
+<div class="ctas" style="margin-top:28px;display:flex;gap:12px;flex-wrap:wrap"><a class="btn" style="background:var(--black);color:var(--white)" href="{url('order', L)}" data-order>{t('order_now', L)} <span class="arrow">→</span></a>
+<a class="btn btn-line" style="color:var(--white)" href="{url('menu', L)}">{t('explore', L)}</a></div></div></section>
+<section><div class="wrap"><div class="sec-head"><div><p class="kicker">{t('follow_kicker', L)}</p><h2 class="display">{t('follow_title', L)}</h2></div></div><div class="social">{social_block(L)}</div></div></section>
+</main>
+"""
+    return out + page_end(L)
+
+def p_privacy(L):
+    secs = "".join(f"<h2>{E(h)}</h2><p>{E(p)}</p>" for h, p in T["privacy"][0 if L == "ar" else 1])
+    out = head("privacy", L, ("الخصوصية | SNAKD سناكد" if L == "ar" else "Privacy | SNAKD"),
+               ("كيف يتعامل موقع سناكد مع بياناتك." if L == "ar" else "How the SNAKD website handles your data.")) + header("privacy", L)
+    out += f"""<main id="main"><div class="wrap page-head"><h1 class="display">{t('privacy_title', L)}</h1></div>
+<section style="padding-top:16px"><div class="wrap prose">{secs}<p><a href="mailto:{S['email']}" class="num">{S['email']}</a></p>
+<p class="muted" style="font-size:13px">{'آخر تحديث: 7 ديسمبر 2026' if L == 'ar' else 'Last updated: 7 December 2026'}</p></div></section></main>
+"""
+    return out + page_end(L)
+
+BUILDERS = {"home": p_home, "menu": p_menu, "order": p_order, "locations": p_locations, "about": p_about, "privacy": p_privacy}
+
+def main():
+    written = []
+    for L in ("ar", "en"):
+        for p in PAGES:
+            rel = url(p, L).lstrip("/") + "index.html"
+            path = ROOT / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(BUILDERS[p](L), encoding="utf-8")
+            written.append(rel)
+    urls = "".join(
+        f'<url><loc>{SITE}{url(p, L)}</loc>'
+        f'<xhtml:link rel="alternate" hreflang="ar" href="{SITE}{url(p, "ar")}"/>'
+        f'<xhtml:link rel="alternate" hreflang="en" href="{SITE}{url(p, "en")}"/></url>\n'
+        for L in ("ar", "en") for p in PAGES)
+    (ROOT / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+        'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + urls + "</urlset>\n", encoding="utf-8")
+    print("Built", len(written), "pages + sitemap.xml")
+
+if __name__ == "__main__":
+    main()
