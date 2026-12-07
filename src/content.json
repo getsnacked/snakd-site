@@ -414,6 +414,8 @@
     },
     {
       "id": "salt-caramel-popcorn",
+      "active": false,
+      "_active": "Hidden 7 Dec 2026 (owner): no photo available. Set true to show again.",
       "cat": "popcorn",
       "price": 22,
       "tags": [],
