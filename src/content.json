@@ -3,6 +3,8 @@
   "settings": {
     "site_url": "https://getsnacked.app",
     "show_prices": false,
+    "show_kcal": false,
+    "_show_kcal": "Calories hidden on the site (owner, 7 Dec 2026). Values kept per item.",
     "_showcase": "Exactly five meals for the homepage carousel, in order. Use item ids.",
     "showcase": [
       "snakd-combo",

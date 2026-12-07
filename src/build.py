@@ -257,7 +257,7 @@ def jsonld(page, L):
             {"@type": "MenuSection", "name": loc(c["name"], L), "hasMenuItem": [
                 dict({"@type": "MenuItem", "name": loc(i["name"], L), "description": loc(i["desc"], L)},
                      **({"offers": {"@type": "Offer", "price": i["price"], "priceCurrency": "SAR"}} if S["show_prices"] and i.get("price") is not None else {}),
-                     **({"nutrition": {"@type": "NutritionInformation", "calories": f"{i['kcal']} calories"}} if i["kcal"] else {}))
+                     **({"nutrition": {"@type": "NutritionInformation", "calories": f"{i['kcal']} calories"}} if i["kcal"] and S.get("show_kcal", True) else {}))
                 for i in ITEMS if i["cat"] == c["id"]]} for c in CATS]}
     return '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "</script>"
 
@@ -353,7 +353,7 @@ def card(i, L, sizes="(max-width:560px) 50vw, 280px", eager=False):
     tags = "".join(f'<span class="tag {g}">{T["tag"][g][0 if L == "ar" else 1]}</span>' for g in i["tags"])
     im = img_tag(i["photo"], name, sizes, eager)
     ph = f'<span class="ph">{im}</span>' if im else f'<span class="ph type" aria-hidden="true"><b>{E(name)}</b></span>'
-    kcal = f'<span class="kcal num">{i["kcal"]} {t("kcal", L)}</span>' if i["kcal"] else ""
+    kcal = f'<span class="kcal num">{i["kcal"]} {t("kcal", L)}</span>' if i["kcal"] and S.get("show_kcal", True) else ""
     im_big = img_tag(i["photo"], name, "(max-width:640px) 100vw, 380px")
     pd_ph = f'<div class="ph">{im_big}</div>' if im_big else f'<div class="ph type" aria-hidden="true"><b>{E(name)}</b></div>'
     kc = f'{i["kcal"]} {t("kcal", L)} {t("per_serving", L)}' if i["kcal"] else t("ask_staff", L)
@@ -361,7 +361,7 @@ def card(i, L, sizes="(max-width:560px) 50vw, 280px", eager=False):
     pr = f'<p style="margin:0">{price_html(i, L)}</p>' if S["show_prices"] else ""
     more = f"""<div class="more">{pd_ph}<div class="bd">
 <h3 class="pd-title">{E(name)}</h3><p class="ds">{E(desc)}</p>{pr}
-<dl><dt>{t('calories', L)}</dt><dd>{E(kc)}</dd><dt>{t('allergens', L)}</dt><dd>{E(al)}</dd></dl>
+<dl>{f"<dt>{t('calories', L)}</dt><dd>{E(kc)}</dd>" if S.get("show_kcal", True) else ""}<dt>{t('allergens', L)}</dt><dd>{E(al)}</dd></dl>
 <a class="btn btn-red" href="{url('order', L)}" data-order>{t('order_now', L)}</a></div></div>"""
     return f"""<article class="card" data-id="{i['id']}">
 <span class="tags">{tags}</span>{ph}
@@ -512,10 +512,10 @@ def p_menu(L):
         if not its:
             continue
         blocks += f'<div class="cat-block" id="{c["id"]}"><h2 class="display">{E(loc(c["name"], L))}</h2><div class="grid">{"".join(card(i, L, eager=("high" if (n == 0 and k == 0) else (n == 0 and k < 4))) for k, i in enumerate(its))}</div></div>'
-    notes = (f'<p>{t("price_note", L)}</p>' if S["show_prices"] else "") + f'<p>{t("kcal_note", L)}</p><p>{t("allergen_note", L)}</p>'
+    notes = (f'<p>{t("price_note", L)}</p>' if S["show_prices"] else "") + (f'<p>{t("kcal_note", L)}</p>' if S.get("show_kcal", True) else "") + f'<p>{t("allergen_note", L)}</p>'
     out = head("menu", L, ("المنيو | SNAKD سناكد" if L == "ar" else "Menu | SNAKD"),
-               ("منيو سناكد: فشار، ناتشوز، بونلس، جوانب وسلاش، مع السعرات ومسببات الحساسية." if L == "ar"
-                else "The SNAKD menu: popcorn, nachos, boneless, sides and slushes, with calories and allergens.")) + header("menu", L)
+               ("منيو سناكد: فشار، ناتشوز، بونلس، جوانب ومشروبات، مع مسببات الحساسية." if L == "ar"
+                else "The SNAKD menu: popcorn, nachos, boneless, sides and drinks, with allergen info.")) + header("menu", L)
     out += f"""<main id="main">
 <div class="wrap page-head"><p class="kicker">SNAKD</p><h1 class="display">{t('menu_title', L)}</h1><p class="lead">{t('menu_lead', L)}</p>
 <div class="ctas" style="margin-top:22px"><a class="btn btn-red" href="{url('order', L)}" data-order>{t('order_now', L)} <span class="arrow"><svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></div></div>
