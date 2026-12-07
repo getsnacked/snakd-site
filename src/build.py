@@ -189,7 +189,7 @@ def img_tag(photo, alt, sizes="(max-width:560px) 50vw, 280px", eager=False):
 
 PARTNERS = [p for p in C["partners"] if p["active"] and p["url"]]
 SOCIAL = [s for s in C["social"] if s["active"] and s["url"]]
-ITEMS = C["items"]
+ITEMS = [i for i in C["items"] if i.get("active", True)]  # active:false hides an item everywhere
 CATS = C["categories"]
 STORES = C["stores"]
 
