@@ -1,20 +1,25 @@
 /**
- * SNAKD survey receiver (Google Apps Script project "SNAKD Survey" owned by
- * bader@getsnacked.app; writes to the spreadsheet in SPREADSHEET_ID).
+ * SNAKD survey + popcorn voucher receiver (Google Apps Script project "SNAKD Survey",
+ * owned by bader@getsnacked.app; writes to the spreadsheet in SPREADSHEET_ID).
  *
- * The website POSTs one JSON object per completed survey. This script validates
- * every field on the server, blocks spam and duplicates, and appends one row to
- * "Survey Responses". The spreadsheet itself stays private: the public can only
- * call this script, never open or edit the sheet.
+ * 1. Survey: the website POSTs one JSON object per completed survey. Every field is
+ *    validated here, spam and duplicates are blocked, and one anonymous row goes to
+ *    "Survey Responses".
+ * 2. Voucher: if the visitor also gives a name + Saudi mobile number (and consent),
+ *    one free-popcorn voucher is issued into the separate "Vouchers" tab. Vouchers
+ *    hold no survey answers and no submission ID, so answers stay anonymous.
+ *    One voucher per phone number every VOUCHER_EVERY_DAYS; valid VOUCHER_VALID_DAYS.
+ * 3. Staff: the /staff/ page POSTs {action:'check'|'redeem', pin, code}. The PIN lives
+ *    in Script Properties (STAFF_PIN), never in this file (the repository is public).
  *
- * Setup (once): script.google.com → New project → paste this file → Run "setup" →
- * Deploy → New deployment → Web app → Execute as: Me, Who has access: Anyone →
- * copy the Web app URL into the website (settings.survey_endpoint).
+ * The spreadsheet itself stays private: the public can only call this script.
+ * Setup: Run "setup" once, set STAFF_PIN (Project Settings → Script properties),
+ * Deploy → Manage deployments → Edit → New version.
  */
 
-// The spreadsheet this script writes to (bader@getsnacked.app → "SNAKD — Customer Experience & Feedback").
 var SPREADSHEET_ID = '1VQ35GYXMLsyub5sPLevqwRDG9byhuer_faRSRq4q3JY';
 var SHEET = 'Survey Responses';
+var VSHEET = 'Vouchers';
 var TZ = 'Asia/Riyadh';
 
 var CHANNELS = ['Social media', 'Delivery apps', 'Friends or family', 'Saw the store', 'Advertisement', 'Other'];
@@ -25,6 +30,16 @@ var MAX_PER_MINUTE = 40;        // all visitors together; protects the sheet fro
 var MIN_SECONDS = 4;            // faster than this is a bot
 var MAX_COMMENT = 500;
 
+var VOUCHER_EVERY_DAYS = 30;    // one voucher per phone number per 30 days
+var VOUCHER_VALID_DAYS = 7;     // valid until the end of the 7th day after issue (Riyadh time)
+var VOUCHER_KEEP_DAYS = 180;    // voucher rows (name + phone) are deleted after this
+var PIN_TRIES = 10;             // wrong staff PINs allowed per 15 minutes (all devices together)
+
+// Vouchers columns
+var V_HEAD = ['Voucher code', 'Issued date', 'Issued time', 'Valid until', 'Name', 'Phone', 'Status',
+              'Redeemed date', 'Redeemed time', 'Language'];
+var C_CODE = 1, C_IDATE = 2, C_ITIME = 3, C_UNTIL = 4, C_NAME = 5, C_PHONE = 6, C_STATUS = 7, C_RDATE = 8, C_RTIME = 9;
+
 function setup() {
   var ss = book_();
   ss.setSpreadsheetTimeZone(TZ);
@@ -32,7 +47,30 @@ function setup() {
   sh.getRange('B2:B').setNumberFormat('yyyy-mm-dd');
   sh.getRange('C2:C').setNumberFormat('@');
   sh.setFrozenRows(1);
-  Logger.log('Setup done. Now deploy as a Web app.');
+
+  var v = ss.getSheetByName(VSHEET) || ss.insertSheet(VSHEET);
+  v.getRange(1, 1, 1, V_HEAD.length).setValues([V_HEAD])
+    .setFontWeight('bold').setFontColor('#FFFFFF').setBackground('#B80106').setWrap(true);
+  v.setFrozenRows(1);
+  v.getRange('A2:A').setNumberFormat('@');
+  v.getRange('B2:B').setNumberFormat('yyyy-mm-dd');
+  v.getRange('C2:C').setNumberFormat('@');
+  v.getRange('D2:D').setNumberFormat('yyyy-mm-dd');
+  v.getRange('E2:F').setNumberFormat('@');
+  v.getRange('H2:H').setNumberFormat('yyyy-mm-dd');
+  v.getRange('I2:I').setNumberFormat('@');
+  v.setColumnWidths(1, V_HEAD.length, 120);
+
+  // Two voucher lines on the dashboard (rows 17-18 are free under the headline block).
+  var d = ss.getSheetByName('Survey Dashboard');
+  if (d && !d.getRange('A17').getValue() && !d.getRange('A18').getValue()) {
+    d.getRange('A17:B18').setValues([
+      ['Popcorn vouchers issued', "=COUNTA('Vouchers'!$A$2:$A$19999)"],
+      ['Popcorn vouchers redeemed', "=COUNTIF('Vouchers'!$G$2:$G$19999,\"Redeemed\")"]
+    ]);
+    d.getRange('B17:B18').setNumberFormat('0');
+  }
+  Logger.log('Setup done. Set STAFF_PIN in Project Settings → Script properties, then deploy a new version.');
 }
 
 function book_() {
@@ -50,7 +88,13 @@ function doPost(e) {
   } catch (err) {
     return json_({ ok: false, error: 'bad_json' });
   }
+  if (data && (data.action === 'check' || data.action === 'redeem')) return staff_(data);
+  return survey_(data);
+}
 
+/* ---------------- survey (+ optional voucher) ---------------- */
+
+function survey_(data) {
   // Spam checks: honeypot must be empty, form must not be filled impossibly fast.
   if (data.hp) return json_({ ok: true, id: String(data.id || '') }); // look successful to bots, store nothing
   var secs = Number(data.elapsed) / 1000;
@@ -58,6 +102,11 @@ function doPost(e) {
 
   var v = validate_(data);
   if (v.error) return json_({ ok: false, error: v.error });
+  var w = null;
+  if (data.voucher) {
+    w = validateVoucher_(data.voucher);
+    if (w.error) return json_({ ok: false, error: w.error });
+  }
 
   var cache = CacheService.getScriptCache();
   var lock = LockService.getScriptLock();
@@ -67,31 +116,40 @@ function doPost(e) {
     return json_({ ok: false, error: 'busy' });
   }
   try {
-    // Duplicate submission: same ID already stored → succeed without a second row.
-    if (cache.get('id:' + v.id)) return json_({ ok: true, id: v.id, duplicate: true });
-    var sh = book_().getSheetByName(SHEET);
-    var found = sh.getRange('A:A').createTextFinder(v.id).matchEntireCell(true).findNext();
-    if (found) {
-      cache.put('id:' + v.id, '1', 21600);
-      return json_({ ok: true, id: v.id, duplicate: true });
+    var ss = book_();
+    var res = { ok: true, id: v.id };
+    var dup = !!cache.get('id:' + v.id);
+    var sh = ss.getSheetByName(SHEET);
+    if (!dup) dup = !!sh.getRange('A:A').createTextFinder(v.id).matchEntireCell(true).findNext();
+
+    if (dup) {
+      res.duplicate = true;
+    } else {
+      // Flood protection across all visitors.
+      var minuteKey = 'rate:' + Utilities.formatDate(new Date(), TZ, 'yyyyMMddHHmm');
+      var count = Number(cache.get(minuteKey) || 0);
+      if (count >= MAX_PER_MINUTE) return json_({ ok: false, error: 'rate' });
+      cache.put(minuteKey, String(count + 1), 120);
+
+      var now = new Date();
+      var day = Utilities.formatDate(now, TZ, 'yyyy-MM-dd');
+      sh.appendRow([
+        v.id,
+        new Date(day + 'T00:00:00+03:00'),
+        Utilities.formatDate(now, TZ, 'HH:mm'),
+        v.lang, v.q1, v.q2, v.q3, v.q4, v.q5, v.q6, v.comment, v.source, v.qr
+      ]);
     }
-
-    // Flood protection across all visitors.
-    var minuteKey = 'rate:' + Utilities.formatDate(new Date(), TZ, 'yyyyMMddHHmm');
-    var count = Number(cache.get(minuteKey) || 0);
-    if (count >= MAX_PER_MINUTE) return json_({ ok: false, error: 'rate' });
-    cache.put(minuteKey, String(count + 1), 120);
-
-    var now = new Date();
-    var day = Utilities.formatDate(now, TZ, 'yyyy-MM-dd');
-    sh.appendRow([
-      v.id,
-      new Date(day + 'T00:00:00+03:00'),
-      Utilities.formatDate(now, TZ, 'HH:mm'),
-      v.lang, v.q1, v.q2, v.q3, v.q4, v.q5, v.q6, v.comment, v.source, v.qr
-    ]);
     cache.put('id:' + v.id, '1', 21600);
-    return json_({ ok: true, id: v.id });
+
+    if (w) {
+      // A retry of the same submission gets the same answer back.
+      var prev = cache.get('v:' + v.id);
+      res.voucher = prev ? JSON.parse(prev) : voucherFor_(ss, w, v.lang);
+      if (res.voucher) cache.put('v:' + v.id, JSON.stringify(res.voucher), 21600);
+    }
+    cleanup_(ss, cache);
+    return json_(res);
   } finally {
     lock.releaseLock();
   }
@@ -117,6 +175,153 @@ function validate_(d) {
     source: tag_(d.source),
     qr: tag_(d.qr)
   };
+}
+
+function validateVoucher_(x) {
+  if (!x || x.consent !== true) return { error: 'consent' };
+  var name = String(x.name || '').replace(/[\u0000-\u001F\u007F]/g, '').replace(/\s+/g, ' ').trim();
+  // Letters (Arabic or Latin), spaces, dot, apostrophe, hyphen; 2-40 characters.
+  if (name.length < 2 || name.length > 40 || !/^[A-Za-zÀ-ɏ؀-ۿݐ-ݿ .'\-]+$/.test(name)) return { error: 'name' };
+  var phone = normPhone_(x.phone);
+  if (!phone) return { error: 'phone' };
+  return { name: name, phone: phone };
+}
+
+// Saudi mobile numbers only: 05XXXXXXXX, 5XXXXXXXX, +9665XXXXXXXX, 009665XXXXXXXX → 05XXXXXXXX
+function normPhone_(s) {
+  s = String(s || '').replace(/[٠-٩]/g, function (c) { return String(c.charCodeAt(0) - 0x0660); })
+    .replace(/[۰-۹]/g, function (c) { return String(c.charCodeAt(0) - 0x06F0); })
+    .replace(/[\s\-().]/g, '');
+  var m = /^(?:\+966|00966|966|0)?(5\d{8})$/.exec(s);
+  return m ? '0' + m[1] : null;
+}
+
+// Find this phone's latest voucher; issue a new one if none in the last VOUCHER_EVERY_DAYS.
+function voucherFor_(ss, w, lang) {
+  var v = ss.getSheetByName(VSHEET);
+  var now = new Date();
+  var today = dayStart_(now);
+  var last = null, lastRow = 0;
+  var hits = v.getRange('F:F').createTextFinder(w.phone).matchEntireCell(true).findAll();
+  hits.forEach(function (r) {
+    if (r.getRow() < 2) return;
+    var row = v.getRange(r.getRow(), 1, 1, V_HEAD.length).getValues()[0];
+    var issued = row[C_IDATE - 1] instanceof Date ? row[C_IDATE - 1] : null;
+    if (issued && (!last || issued >= last[C_IDATE - 1])) { last = row; lastRow = r.getRow(); }
+  });
+  if (last) {
+    var nextDay = new Date(last[C_IDATE - 1].getTime() + VOUCHER_EVERY_DAYS * 864e5);
+    if (today < nextDay) {
+      var until = last[C_UNTIL - 1];
+      var active = last[C_STATUS - 1] === 'Active' && until instanceof Date && today <= until;
+      // Same person, voucher still usable → show the same code again (lost screen, retry).
+      if (active && normName_(last[C_NAME - 1]) === normName_(w.name)) {
+        return { status: 'existing', code: String(last[C_CODE - 1]), name: String(last[C_NAME - 1]), until: ymd_(until) };
+      }
+      return { status: 'recent', next: ymd_(nextDay) };
+    }
+  }
+  var code = newCode_(v);
+  var untilDay = new Date(today.getTime() + VOUCHER_VALID_DAYS * 864e5);
+  var rowNo = v.getLastRow() + 1;
+  var rng = v.getRange(rowNo, 1, 1, V_HEAD.length);
+  rng.setNumberFormats([['@', 'yyyy-mm-dd', '@', 'yyyy-mm-dd', '@', '@', '@', 'yyyy-mm-dd', '@', '@']]);
+  rng.setValues([[code, today, Utilities.formatDate(now, TZ, 'HH:mm'), untilDay, clean_(w.name, 40), w.phone,
+                  'Active', '', '', lang]]);
+  return { status: 'issued', code: code, name: w.name, until: ymd_(untilDay) };
+}
+
+function newCode_(v) {
+  var A = 'ACDEFGHJKLMNPQRTUVWXY34679';   // no look-alikes (0/O, 1/I, 5/S, 8/B, 2/Z)
+  for (var tries = 0; tries < 20; tries++) {
+    var c = 'SNK-';
+    for (var i = 0; i < 5; i++) c += A.charAt(Math.floor(Math.random() * A.length));
+    if (!v.getRange('A:A').createTextFinder(c).matchEntireCell(true).findNext()) return c;
+  }
+  throw new Error('code');
+}
+
+/* ---------------- staff check / redeem ---------------- */
+
+function staff_(data) {
+  var cache = CacheService.getScriptCache();
+  var bad = Number(cache.get('pinbad') || 0);
+  if (bad >= PIN_TRIES) return json_({ ok: false, error: 'locked' });
+  var pin = PropertiesService.getScriptProperties().getProperty('STAFF_PIN');
+  if (!pin) return json_({ ok: false, error: 'no_pin' });
+  if (String(data.pin || '') !== String(pin)) {
+    cache.put('pinbad', String(bad + 1), 900);
+    return json_({ ok: false, error: 'pin' });
+  }
+  var code = String(data.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (code.indexOf('SNK') === 0) code = code.slice(3);
+  if (!/^[A-Z0-9]{5}$/.test(code)) return json_({ ok: true, found: false });
+  code = 'SNK-' + code;
+
+  var lock = LockService.getScriptLock();
+  try { lock.waitLock(10000); } catch (err) { return json_({ ok: false, error: 'busy' }); }
+  try {
+    var v = book_().getSheetByName(VSHEET);
+    var hit = v.getRange('A:A').createTextFinder(code).matchEntireCell(true).findNext();
+    if (!hit || hit.getRow() < 2) return json_({ ok: true, found: false });
+    var r = hit.getRow();
+    var row = v.getRange(r, 1, 1, V_HEAD.length).getValues()[0];
+    var today = dayStart_(new Date());
+    var until = row[C_UNTIL - 1];
+    var info = {
+      ok: true, found: true, code: code,
+      name: String(row[C_NAME - 1]),
+      phone: maskPhone_(String(row[C_PHONE - 1])),
+      issued: row[C_IDATE - 1] instanceof Date ? ymd_(row[C_IDATE - 1]) : '',
+      until: until instanceof Date ? ymd_(until) : ''
+    };
+    if (row[C_STATUS - 1] === 'Redeemed') {
+      info.state = 'used';
+      info.used = (row[C_RDATE - 1] instanceof Date ? ymd_(row[C_RDATE - 1]) : '') + ' ' + String(row[C_RTIME - 1] || '');
+      return json_(info);
+    }
+    if (!(until instanceof Date) || today > until) { info.state = 'expired'; return json_(info); }
+    info.state = 'valid';
+    if (data.action === 'redeem') {
+      var now = new Date();
+      v.getRange(r, C_STATUS, 1, 3).setValues([['Redeemed', dayStart_(now), Utilities.formatDate(now, TZ, 'HH:mm')]]);
+      info.state = 'redeemed';
+    }
+    return json_(info);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/* ---------------- housekeeping ---------------- */
+
+// Once a day: delete voucher rows (name + phone) older than VOUCHER_KEEP_DAYS.
+function cleanup_(ss, cache) {
+  if (cache.get('cleaned')) return;
+  cache.put('cleaned', '1', 21600);
+  var v = ss.getSheetByName(VSHEET);
+  var n = v.getLastRow();
+  if (n < 2) return;
+  var cutoff = new Date(dayStart_(new Date()).getTime() - VOUCHER_KEEP_DAYS * 864e5);
+  var dates = v.getRange(2, C_IDATE, n - 1, 1).getValues();
+  for (var i = dates.length - 1; i >= 0; i--) {
+    if (dates[i][0] instanceof Date && dates[i][0] < cutoff) v.deleteRow(i + 2);
+  }
+}
+
+/* ---------------- helpers ---------------- */
+
+function dayStart_(d) {
+  return new Date(Utilities.formatDate(d, TZ, 'yyyy-MM-dd') + 'T00:00:00+03:00');
+}
+function ymd_(d) {
+  return Utilities.formatDate(d, TZ, 'yyyy-MM-dd');
+}
+function normName_(s) {
+  return String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
+}
+function maskPhone_(p) {
+  return p.length === 10 ? p.slice(0, 3) + '•••' + p.slice(-4) : '';
 }
 
 // Free text: strip control characters, cap length, and stop spreadsheet formula injection.

@@ -151,20 +151,56 @@
     if (reduce) setPaused(true); else start();
   }
 
-  /* Survey: one question per screen, draft kept on this device, saved only after the server confirms */
+  /* Shared: Saudi mobile → 05XXXXXXXX (same rule as the server), dates for vouchers */
+  function normPhone(v) {
+    v = String(v || '').replace(/[٠-٩]/g, function (c) { return c.charCodeAt(0) - 0x0660; })
+      .replace(/[۰-۹]/g, function (c) { return c.charCodeAt(0) - 0x06F0; }).replace(/[\s\-().]/g, '');
+    var m = /^(?:\+966|00966|966|0)?(5\d{8})$/.exec(v); return m ? '0' + m[1] : null;
+  }
+  var NAME_OK = /^[A-Za-zÀ-ɏ؀-ۿݐ-ݿ .'\-]{2,40}$/;
+  function fmtDate(ymd) {
+    try {
+      return new Intl.DateTimeFormat(lang === 'ar' ? 'ar-u-ca-gregory-nu-latn' : 'en-GB',
+        { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Riyadh' }).format(new Date(ymd + 'T12:00:00+03:00'));
+    } catch (e) { return ymd; }
+  }
+  function todayRiyadh() {
+    try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh' }).format(new Date()); } catch (e) { return new Date().toISOString().slice(0, 10); }
+  }
+
+  /* Survey: one question per screen, draft kept on this device, saved only after the server confirms.
+     Last step: optional name + mobile for a free popcorn voucher. */
   var sv = $('#survey');
   if (sv) {
     var steps = $$('.step', sv), at = 0, endpoint = sv.getAttribute('data-endpoint'), started = Date.now();
     var back = $('#sv-back'), next = $('#sv-next'), errBox = $('#sv-error'), live = $('#sv-live'), bar = $('.sv-progress span', sv);
+    var vName = $('#vc-name'), vPhone = $('#vc-phone'), vConsent = $('#vc-consent'), vSkip = $('#vc-skip');
     var msg = function (k) { var el = $('#sv-msgs').content.querySelector('[data-k="' + k + '"]'); return el ? el.textContent : ''; };
-    var DRAFT = 'snakd_survey_draft', DONE = 'snakd_survey_done';
+    var DRAFT = 'snakd_survey_draft', DONE = 'snakd_survey_done', VOUCHER = 'snakd_voucher';
+    var card = $('#vc-card');
+    function showTicket(v, target, note) {
+      var c = target === card ? card : card.cloneNode(true);
+      if (c !== card) c.removeAttribute('id');
+      $('.ticket-code', c).textContent = v.code;
+      var b = $$('.ticket-meta b', c); b[0].textContent = v.name; b[1].textContent = fmtDate(v.until);
+      var m = $('.ticket-msg', c); m.textContent = note || ''; m.hidden = !note;
+      c.hidden = false;
+      if (c !== card) { target.innerHTML = ''; target.appendChild(c); }
+    }
+    function savedVoucher() {
+      try { var v = JSON.parse(store(VOUCHER) || 'null'); return v && v.code && v.until >= todayRiyadh() ? v : null; } catch (e) { return null; }
+    }
     var done = store(DONE);
-    if (done && Date.now() - Number(done) < 864e5) { sv.hidden = true; $('#sv-again').hidden = false; }
+    if (done && Date.now() - Number(done) < 864e5) {
+      sv.hidden = true; $('#sv-again').hidden = false;
+      var sv0 = savedVoucher(); if (sv0) showTicket(sv0, $('#vc-again'));
+    }
     var draft = {}; try { draft = JSON.parse(store(DRAFT) || '{}') || {}; } catch (e) { draft = {}; }
     if (!draft.id) {
       var r = new Uint8Array(12); (window.crypto || window.msCrypto).getRandomValues(r);
       draft.id = 'S' + Date.now().toString(36) + '-' + Array.prototype.map.call(r, function (x) { return (x % 36).toString(36); }).join('');
     }
+    draft.t0 = draft.t0 || started; // time spent counts from the first visit, not from a reload
     // remember where the visitor came from (QR codes use ?qr=… or utm_campaign)
     var qs = new URLSearchParams(location.search);
     draft.qr = draft.qr || qs.get('qr') || qs.get('utm_campaign') || '';
@@ -177,54 +213,130 @@
       var inp = $('input[name="' + k + '"][value="' + String(draft[k]).replace(/"/g, '\\"') + '"]', sv); if (inp) inp.checked = true;
     });
     if (draft.comment) $('#sv-comment').value = draft.comment;
+    if (draft.vname) vName.value = draft.vname;
+    if (draft.vphone) vPhone.value = draft.vphone;
+    if (draft.vconsent) vConsent.checked = true;
+    var VSTEP = steps.length - 1;
     sv.addEventListener('change', function (e) {
-      var t = e.target; if (!t.name || !/^q\d$/.test(t.name)) return;
+      var t = e.target;
+      if (t === vConsent) { draft.vconsent = t.checked; save(); errBox.hidden = true; return; }
+      if (!t.name || !/^q\d$/.test(t.name)) return;
       draft[t.name] = t.name === 'q6' && t.value !== 'N/A' ? Number(t.value) : t.value; save(); errBox.hidden = true;
-      if (t.name !== 'q6' && at < steps.length - 1) setTimeout(function () { go(at + 1); }, 220);
+      if (t.name !== 'q6' && at < VSTEP - 1) setTimeout(function () { go(at + 1); }, 220);
     });
     $('#sv-comment').addEventListener('input', function () { draft.comment = this.value.slice(0, 500); save(); });
-    function answered(i) { return draft['q' + (i + 1)] !== undefined && draft['q' + (i + 1)] !== ''; }
+    vName.addEventListener('input', function () { draft.vname = this.value; save(); errBox.hidden = true; });
+    vPhone.addEventListener('input', function () { draft.vphone = this.value; save(); errBox.hidden = true; });
+    function answered(i) { return i === VSTEP || (draft['q' + (i + 1)] !== undefined && draft['q' + (i + 1)] !== ''); }
     function go(i, quiet) {
       at = Math.max(0, Math.min(steps.length - 1, i));
       steps.forEach(function (s, k) { s.hidden = k !== at; });
       back.hidden = at === 0;
-      var last = at === steps.length - 1;
-      next.firstChild.nodeValue = (last ? next.getAttribute('data-send') : next.getAttribute('data-next')) + ' ';
+      var last = at === VSTEP;
+      next.firstChild.nodeValue = (last ? next.getAttribute('data-send') : msg('nextlabel')) + ' ';
       bar.style.width = ((at + 1) / steps.length * 100) + '%';
       live.textContent = $('legend', steps[at]).textContent;
       if (quiet) return;
-      var f = $('input:checked', steps[at]) || $('input', steps[at]); if (f) f.focus({ preventScroll: true });
+      var f = last ? vName : ($('input:checked', steps[at]) || $('input', steps[at])); if (f) f.focus({ preventScroll: true });
       sv.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }
+    function fail(k, field) { go(VSTEP, true); errBox.textContent = msg(k); errBox.hidden = false; if (field) field.focus(); }
+    function voucherFields() {
+      var name = vName.value.replace(/\s+/g, ' ').trim(), phone = normPhone(vPhone.value);
+      if (!NAME_OK.test(name)) { fail('name', vName); return null; }
+      if (!phone) { fail('phone', vPhone); return null; }
+      if (!vConsent.checked) { fail('consent', vConsent); return null; }
+      return { name: name, phone: phone, consent: true };
     }
     back.addEventListener('click', function () { go(at - 1); });
     next.addEventListener('click', function () {
       if (!answered(at)) { errBox.textContent = msg('pick'); errBox.hidden = false; return; }
       errBox.hidden = true;
-      if (at < steps.length - 1) return go(at + 1);
-      submit();
+      if (at < VSTEP) return go(at + 1);
+      var v = voucherFields(); if (v) submit(v);
     });
+    vSkip.addEventListener('click', function () { errBox.hidden = true; submit(null); });
     var sending = false;
-    function submit() {
-      for (var i = 0; i < steps.length; i++) if (!answered(i)) { go(i); errBox.textContent = msg('pick'); errBox.hidden = false; return; }
+    function submit(voucher) {
+      for (var i = 0; i < VSTEP; i++) if (!answered(i)) { go(i); errBox.textContent = msg('pick'); errBox.hidden = false; return; }
       if (sending) return; sending = true;
-      next.disabled = true; back.disabled = true; next.firstChild.nodeValue = next.getAttribute('data-sending') + ' ';
+      next.disabled = true; back.disabled = true; vSkip.disabled = true; next.firstChild.nodeValue = next.getAttribute('data-sending') + ' ';
       var body = {
         id: draft.id, lang: sv.getAttribute('data-lang'), q1: draft.q1, q2: draft.q2, q3: draft.q3, q4: draft.q4, q5: draft.q5, q6: draft.q6,
-        comment: draft.comment || '', source: draft.source, qr: draft.qr, elapsed: Date.now() - started, hp: sv.website.value
+        comment: draft.comment || '', source: draft.source, qr: draft.qr, elapsed: Math.min(Date.now() - draft.t0, 7e6), hp: sv.website.value
       };
+      if (voucher) body.voucher = voucher;
       var req = endpoint
         ? fetch(endpoint, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); })
         : Promise.reject(new Error('not connected'));
       req.then(function (res) {
+        if (res && !res.ok && /^(name|phone|consent)$/.test(res.error)) { fail(res.error, res.error === 'name' ? vName : res.error === 'phone' ? vPhone : vConsent); next.firstChild.nodeValue = next.getAttribute('data-send') + ' '; return; }
         if (!res || !res.ok) throw new Error(res && res.error || 'failed');
         store(DONE, String(Date.now())); try { localStorage.removeItem(DRAFT); } catch (e) {}
+        var v = res.voucher;
+        if (v && (v.status === 'issued' || v.status === 'existing')) {
+          store(VOUCHER, JSON.stringify({ code: v.code, name: v.name, until: v.until }));
+          showTicket(v, card, v.status === 'existing' ? msg('existing') : '');
+        } else if (v && v.status === 'recent') {
+          var rc = $('#vc-recent'); rc.textContent = msg('recent').replace('{date}', fmtDate(v.next)); rc.hidden = false;
+        }
         sv.hidden = true; var ok = $('#sv-done'); ok.hidden = false; ok.focus();
       }).catch(function () {
         errBox.textContent = msg('err'); errBox.hidden = false;
         next.firstChild.nodeValue = msg('retry') + ' ';
-      }).then(function () { sending = false; next.disabled = false; back.disabled = false; });
+      }).then(function () { sending = false; next.disabled = false; back.disabled = false; vSkip.disabled = false; });
     }
     save(); go(0, true);
+  }
+
+  /* Staff: check and redeem popcorn codes (PIN kept on this device after it works once) */
+  var st = $('#staff');
+  if (st) {
+    var sEnd = st.getAttribute('data-endpoint'), PIN = 'snakd_staff_pin';
+    var pinBox = $('#st-pin-box'), pinIn = $('#st-pin'), codeIn = $('#st-code'), res = $('#st-res');
+    var redeemBtn = $('#st-redeem'), ask = $('#st-ask'), forget = $('#st-forget'), checkBtn = $('#st-check');
+    var sm = function (k) { var el = $('#st-msgs').content.querySelector('[data-k="' + k + '"]'); return el ? el.textContent : ''; };
+    var savedPin = store(PIN);
+    function pinMode(saved) { pinBox.hidden = !!saved; forget.hidden = !saved; }
+    pinMode(savedPin);
+    function cleanCode() { var c = codeIn.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c.indexOf('SNK') === 0) c = c.slice(3); return c.slice(0, 5); }
+    codeIn.addEventListener('input', function () { var c = cleanCode(); if (codeIn.value !== c) codeIn.value = c; reset(); });
+    function reset() { res.hidden = true; redeemBtn.hidden = true; ask.hidden = true; redeemBtn.classList.remove('armed'); redeemBtn.textContent = redeemBtn.getAttribute('data-a'); }
+    function show(cls, html) { res.className = 'st-res ' + cls; res.innerHTML = html; res.hidden = false; }
+    function esc(x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    function details(r) {
+      return '<dl><dt>' + esc(sm('name')) + '</dt><dd>' + esc(r.name) + '</dd><dt>' + esc(sm('phone')) + '</dt><dd dir="ltr" class="num">' + esc(r.phone) +
+        '</dd><dt>' + esc(sm('until')) + '</dt><dd>' + esc(fmtDate(r.until)) + '</dd></dl>';
+    }
+    function call(action) {
+      var pin = savedPin || pinIn.value.trim(), code = cleanCode();
+      if (!pin) { pinMode(false); pinIn.focus(); return; }
+      if (code.length !== 5) { codeIn.focus(); return; }
+      checkBtn.disabled = redeemBtn.disabled = true;
+      fetch(sEnd, { method: 'POST', body: JSON.stringify({ action: action, pin: pin, code: code }) })
+        .then(function (r) { return r.json(); })
+        .then(function (r) {
+          if (!r.ok) {
+            if (r.error === 'pin') { try { localStorage.removeItem(PIN); } catch (e) {} savedPin = null; pinMode(false); pinIn.value = ''; show('bad', esc(sm('badpin'))); pinIn.focus(); }
+            else show('bad', esc(sm(r.error === 'locked' ? 'locked' : r.error === 'no_pin' ? 'nopin' : 'net')));
+            return;
+          }
+          if (!savedPin) { savedPin = pin; store(PIN, pin); pinMode(true); }
+          if (!r.found) return show('bad', esc(sm('nf')));
+          if (r.state === 'valid') { show('good', '<b class="st-big"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg> ' + esc(sm('valid')) + '</b><span class="num" dir="ltr">' + esc(r.code) + '</span>' + details(r)); redeemBtn.hidden = false; ask.hidden = false; redeemBtn.focus(); }
+          else if (r.state === 'redeemed') { show('good', '<b class="st-big">' + esc(sm('done')) + '</b><span class="num" dir="ltr">' + esc(r.code) + '</span>' + details(r)); redeemBtn.hidden = true; ask.hidden = true; }
+          else if (r.state === 'used') show('bad', '<b class="st-big">' + esc(sm('used')) + '</b><span>' + esc(sm('on')) + ' <span class="num" dir="ltr">' + esc(r.used) + '</span></span>' + details(r));
+          else show('bad', '<b class="st-big">' + esc(sm('expired')) + '</b>' + details(r));
+        })
+        .catch(function () { show('bad', esc(sm('net'))); })
+        .then(function () { checkBtn.disabled = redeemBtn.disabled = false; });
+    }
+    st.addEventListener('submit', function (e) { e.preventDefault(); reset(); call('check'); });
+    redeemBtn.addEventListener('click', function () {
+      if (!redeemBtn.classList.contains('armed')) { redeemBtn.classList.add('armed'); redeemBtn.textContent = redeemBtn.getAttribute('data-b'); return; }
+      call('redeem');
+    });
+    forget.addEventListener('click', function () { try { localStorage.removeItem(PIN); } catch (e) {} savedPin = null; pinMode(false); pinIn.focus(); });
   }
 
   /* Menu: highlight the category in view */
