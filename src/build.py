@@ -256,7 +256,7 @@ def jsonld(page, L):
         data["hasMenu"] = {"@type": "Menu", "inLanguage": L, "hasMenuSection": [
             {"@type": "MenuSection", "name": loc(c["name"], L), "hasMenuItem": [
                 dict({"@type": "MenuItem", "name": loc(i["name"], L), "description": loc(i["desc"], L)},
-                     **({"offers": {"@type": "Offer", "price": i["price"], "priceCurrency": "SAR"}} if S["show_prices"] else {}),
+                     **({"offers": {"@type": "Offer", "price": i["price"], "priceCurrency": "SAR"}} if S["show_prices"] and i.get("price") is not None else {}),
                      **({"nutrition": {"@type": "NutritionInformation", "calories": f"{i['kcal']} calories"}} if i["kcal"] else {}))
                 for i in ITEMS if i["cat"] == c["id"]]} for c in CATS]}
     return '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "</script>"
@@ -344,7 +344,7 @@ def footer(L):
 """
 
 def price_html(i, L):
-    if not S["show_prices"]:
+    if not S["show_prices"] or i.get("price") is None:
         return ""
     return f'<span class="price num">{i["price"]} {t("sar", L)}</span>' if L == "ar" else f'<span class="price num">SAR {i["price"]}</span>'
 
