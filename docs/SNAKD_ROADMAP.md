@@ -10,11 +10,12 @@ Last updated: 7 Dec 2026, branch `final-phase1`.
 | Item | Status | Notes |
 |---|---|---|
 | Brand palette unified (primary red, secondary cream, accent black, white cards) | Completed | Red #E5302A (accessible #D2261F/#B51F19), cream #FDEEE3, golden #F8B828 (approved 7 Dec, sampled from mascot board: confirm against official file), black #111111 text, white cards |
-| Black backgrounds removed from content sections | Completed | Delivery section now red; store tile red; About manifesto on cream. Footer stays black (accent): confirm |
+| Black backgrounds removed | Completed | Footer now brand red (owner, 7 Dec) |
+| Official logo | Completed | Supplied 7 Dec; palette red #B80106 / golden #F1A101 taken from it |
 | Fonts verified in the browser | Completed | Anton, Montserrat, Cairo only; Cairo Latin files now loaded so Arabic pages never fall back; symbol glyphs replaced by SVG icons. 0 system fonts rendered |
 | Remove المفضلين section | Completed | Data kept (`featured` flag unused) |
 | Remove all prices (site-wide, AR/EN, structured data) | Completed | Prices kept in `src/content.json`; `show_prices: false` |
-| Five rotating meals, "وش مشتهي اليوم؟" | Completed | SNAKD Combo, Better Together, Mine, Refresh & SNAK, Boneless 10. Choice editable in `settings.showcase`: **awaiting approval** |
+| Five rotating meals, "وش مشتهي اليوم؟" | Completed | Approved by owner 7 Dec; premium motion added |
 | Delivery section "وين ما كنت، سناكد يوصلك" on red | Completed | Equal white tiles, one tap each |
 | Official aggregator logos | **Awaiting assets** | Names shown until files arrive |
 | Navigation: Home, Menu, (Arcade), Locations, About + اطلب الآن + AR/EN | Completed | Arcade hidden until Phase 3 |
@@ -30,8 +31,8 @@ Hero placement, partner section, Arcade host, survey invite/thanks, Meet SNAKD (
 ## Phase 3: SNAKD Arcade: **Deferred (next after approval)**
 X & O (friend / computer), Catch the Popcorn (30 s), SNAKD Run. Vanilla JS + canvas, one page each (`/arcade/xo/`, `/arcade/catch/`, `/arcade/run/`), loaded on demand, local best scores, Web Share. Mechanics can be built before sprites; not published until approved art exists.
 
-## Phase 4: Survey: **Awaiting approval of approach**
-Old Netlify backend is gone; GitHub Pages cannot store data. Proposal: Google Apps Script web app writing to a Google Sheet in SNAKD's Drive (honeypot + rate limit + submission IDs; CSV via Sheets). No hosting change.
+## Phase 4: Survey: **Completed, awaiting setup (owner)**
+Sheet created in SNAKD Drive; website and Apps Script built and tested. Goes live when the owner deploys the script (docs/SNAKD_SURVEY_SETUP.md) and the Web app URL is added.
 
 ## Phase 5: Digital connectivity: **Deferred**
 `/links` page, branded 404 ("شكلنا أكلنا الصفحة!"), Snapchat/WhatsApp (need handles), privacy-friendly click analytics (needs tool choice).

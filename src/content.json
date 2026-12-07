@@ -11,14 +11,16 @@
       "refresh-snak",
       "boneless-10"
     ],
-    "_sections": "Homepage sections that stay hidden until their phase is approved.",
+    "_sections": "Homepage sections. survey also needs survey_endpoint; arcade and meet wait for mascot assets.",
     "sections": {
       "arcade": false,
-      "survey": false,
+      "survey": true,
       "meet": false
     },
     "year": 2026,
-    "email": "Snackedorders@gmail.com"
+    "email": "Snackedorders@gmail.com",
+    "survey_endpoint": "",
+    "_survey_endpoint": "Paste the Google Apps Script Web app URL here (Deploy → Web app). Empty = survey hidden on the live site."
   },
   "partners": [
     {

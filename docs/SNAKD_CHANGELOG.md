@@ -1,5 +1,15 @@
 # SNAKD website changelog
 
+## 2026-12-07 (evening): owner decisions applied (branch `final-phase1`)
+- **Official logo** (supplied 7 Dec) in header and footer (`brand/snakd-logo-original.png`, web copies `img/snakd-logo-*.webp`, not recoloured). App icons, favicon and share image rebuilt from it.
+- **Palette from the logo:** red `#B80106`, golden `#F1A101` (replaces `#E5302A` / sampled gold). Cream background, black text, white cards.
+- **Footer** now brand red with cream/white text: logo on a cream badge, Explore, Order on, Visit us (address + hours), Follow us (+ feedback link when the survey is live), privacy, copyright, language. Mascot waits for a transparent asset.
+- **Carousel** confirmed (SNAKD Combo, Better Together, Mine, Refresh & SNAK, 10-piece boneless): large outline numbers in gold, staggered text entrance, gently zooming photos, a progress bar inside the active dot that pauses with the carousel.
+- **Survey (Phase 4 brought forward on approval):** `/survey/` (AR) and `/en/survey/`, homepage invitation "رأيك يفرق معنا!", one question per screen, progress bar, back/next, validation, NPS 0–10 + N/A, optional comment, draft kept on the device, same submission ID on retry, confirmation only after the server saves, "already sent" for 24 h. Hidden until `settings.survey_endpoint` is set.
+- **Google Sheet** "SNAKD — Customer Experience & Feedback" created in SNAKD Drive (tabs: Survey Responses, Survey Dashboard, Configuration; 128 live formulas, tested with 60 sample rows against an independent calculation).
+- **Receiver:** `survey-backend/Code.gs` (Google Apps Script): server-side validation, honeypot, minimum time, flood limit, duplicate-ID check under a lock, formula-injection guard. 15 unit checks + end-to-end browser test passed against a local stand-in.
+- Fixed: hidden elements could still show when styled as buttons; honeypot no longer widens Arabic pages.
+
 ## 2026-12-07: Final brief, Phase 1 visual refinement (branch `final-phase1`, not live)
 - Prices hidden everywhere (cards, product sheet, structured data, menu notes); data kept.
 - المفضلين grid replaced by a five-meal carousel ("وش مشتهي اليوم؟"): auto-rotate 4.5 s, loop, arrows, dots, swipe, keyboard, pause button, pauses on hover/focus/touch, off under reduced motion, RTL-aware.
