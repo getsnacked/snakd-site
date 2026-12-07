@@ -457,6 +457,25 @@
       }
     },
     {
+      "id": "doritos-popcorn",
+      "cat": "popcorn",
+      "price": null,
+      "_price": "Added 7 Dec 2026; price not given yet (prices hidden on the site).",
+      "tags": [],
+      "featured": true,
+      "photo": "doritos-popcorn",
+      "name": {
+        "ar": "فشار دوريتوس",
+        "en": "Doritos Popcorn"
+      },
+      "desc": {
+        "ar": "فشار مع رقائق دوريتوس.",
+        "en": "Popcorn tossed with Doritos chips."
+      },
+      "kcal": null,
+      "allergens": null
+    },
+    {
       "id": "nachos",
       "cat": "nachos",
       "price": 36,
@@ -628,6 +647,25 @@
       }
     },
     {
+      "id": "smoked-sweet-corn",
+      "cat": "sides",
+      "price": null,
+      "_price": "Added 7 Dec 2026; price not given yet (prices hidden on the site).",
+      "tags": [],
+      "featured": true,
+      "photo": "smoked-sweet-corn",
+      "name": {
+        "ar": "ذرة حلوة مدخّنة",
+        "en": "Smoked Sweet Corn"
+      },
+      "desc": {
+        "ar": "ذرة حلوة بتتبيلة مدخّنة.",
+        "en": "Sweet corn with a smoky seasoning."
+      },
+      "kcal": null,
+      "allergens": null
+    },
+    {
       "id": "pink-lemonade-slush",
       "cat": "drinks",
       "price": 22,
@@ -647,6 +685,25 @@
         "ar": "لا توجد مسببات حساسية رئيسية معروفة",
         "en": "No major allergens identified"
       }
+    },
+    {
+      "id": "hot-chocolate",
+      "cat": "drinks",
+      "price": null,
+      "_price": "Added 7 Dec 2026; price not given yet (prices hidden on the site).",
+      "tags": [],
+      "featured": true,
+      "photo": "hot-chocolate",
+      "name": {
+        "ar": "هوت شوكلت",
+        "en": "Hot Chocolate"
+      },
+      "desc": {
+        "ar": "شوكولاتة ساخنة.",
+        "en": "A cup of hot chocolate."
+      },
+      "kcal": null,
+      "allergens": null
     }
   ],
   "about": {
