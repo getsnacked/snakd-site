@@ -3,7 +3,11 @@
 
   "settings": {
     "site_url": "https://getsnacked.app",
-    "show_prices": true,
+    "show_prices": false,
+    "_showcase": "Exactly five meals for the homepage carousel, in order. Use item ids.",
+    "showcase": ["snakd-combo", "better-together", "mine", "refresh-snak", "boneless-10"],
+    "_sections": "Homepage sections that stay hidden until their phase is approved.",
+    "sections": { "arcade": false, "survey": false, "meet": false },
     "year": 2026,
     "email": "Snackedorders@gmail.com"
   },

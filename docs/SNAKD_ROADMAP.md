@@ -1,64 +1,52 @@
 # SNAKD website roadmap
 
-Source of truth: *SNAKD Revised Website Strategy & Development Roadmap* (owner, 7 Dec 2026).
-Principle: **Discover SNAKD. Explore the Menu. Order Anywhere. Visit Us. Follow Us.** The site sells the craving; the aggregators handle the transaction.
+Source of truth: **SNAKD Final Approved Website Development Brief** + **Brand Guidelines, Digital & Mascot Edition V1.0** (owner, 7 Dec 2026). Supersedes earlier roadmaps.
+Principle: **Discover SNAKD. Explore the Menu. Order Anywhere. Play. Visit Us. Follow Us.**
 
-Statuses: Already implemented · Needs improvement · Pending · In progress · Completed · Awaiting approval · Deferred
+Statuses: Already implemented · Needs improvement · In progress · Completed · Awaiting assets · Awaiting approval · Deferred
+Last updated: 7 Dec 2026, branch `final-phase1`.
 
-Last updated: 7 Dec 2026, branch `phase1-brand-site`.
-
-## Phase 1: Core Brand Website: **Completed, awaiting approval**
-
+## Phase 1: Website visual refinement: **Completed, awaiting approval**
 | Item | Status | Notes |
 |---|---|---|
-| Header: logo, Home / Menu / Locations / About Us, Order Now, AR/EN | Completed | Mobile: Order Now + menu drawer |
-| Hero with real product photo, Order Now + Explore Menu | Completed | SNAKD Combo photo; slogan from packaging |
-| Featured products (8) linking to full menu | Completed | Bestseller tags only where order data supports it |
-| Delivery partners section | Completed | Keeta, Jahez, HungerStation, Ninja |
-| Official aggregator logos | **Awaiting approval / input** | Need logo files; initials shown until then |
-| Find us (store) section | Completed (partial content) | Address, hours, phone, photo hidden until provided |
-| Follow us | Completed | Instagram, TikTok. Snapchat hidden until handle provided |
-| Footer: logo, nav, apps, socials, contact, privacy, © | Completed | |
-| Digital menu: 6 categories, 20 items, photos, descriptions | Completed | |
-| Prices | **Awaiting approval** | Window prices from 9 Nov costing; one switch (`show_prices`) hides them |
-| Calories, allergens | Completed (where data exists) | From "Delivery Apps Menu" sheet; items without data say "Ask our team" |
-| New / Bestseller / Signature tags | Completed | Signature on SNAKD Combo only: confirm |
-| Product detail modal + shareable link (`/menu/#nachos`) | Completed | |
-| Order Now modal on every page + `/order/` page | Completed | `/order/` is a stable URL for QR codes |
-| Locations page | Completed (partial content) | Built for multiple branches |
-| About page | Completed | Copy = manifesto printed on SNAKD packaging; Arabic is a new translation: review |
-| Arabic + English with RTL/LTR, separate URLs, saved preference | Completed | `/` Arabic, `/en/` English |
-| SEO: titles, descriptions, canonical, hreflang, OG image, JSON-LD (restaurant + menu), sitemap, robots | Completed | |
-| Privacy page | Completed | No tracking on the site |
-| Old QR codes (`/#feedback`) | Completed | Land on home with a short "survey paused" note |
-| Outbound-click measurement | **Pending (needs decision)** | Links carry `data-partner` / `data-social` hooks; needs an analytics account |
-| Accessibility | Completed | axe: 0 violations on 12 pages × 2 screen sizes |
-| Performance | Completed | Lighthouse mobile 92–100 (see test report) |
+| Brand palette unified (primary red, secondary cream, accent black, white cards) | Completed | Values from original brand rules (#E5302A, #FDEEE3, #111111, #FFFFFF); #D2261F/#B51F19 are accessible shades of the same red. Golden (mascot) not added: no verified code |
+| Black backgrounds removed from content sections | Completed | Delivery section now red; store tile red; About manifesto on cream. Footer stays black (accent): confirm |
+| Fonts verified in the browser | Completed | Anton, Montserrat, Cairo only; Cairo Latin files now loaded so Arabic pages never fall back; symbol glyphs replaced by SVG icons. 0 system fonts rendered |
+| Remove المفضلين section | Completed | Data kept (`featured` flag unused) |
+| Remove all prices (site-wide, AR/EN, structured data) | Completed | Prices kept in `src/content.json`; `show_prices: false` |
+| Five rotating meals, "وش مشتهي اليوم؟" | Completed | SNAKD Combo, Better Together, Mine, Refresh & SNAK, Boneless 10. Choice editable in `settings.showcase`: **awaiting approval** |
+| Delivery section "وين ما كنت، سناكد يوصلك" on red | Completed | Equal white tiles, one tap each |
+| Official aggregator logos | **Awaiting assets** | Names shown until files arrive |
+| Navigation: Home, Menu, (Arcade), Locations, About + اطلب الآن + AR/EN | Completed | Arcade hidden until Phase 3 |
+| Homepage order per brief | Completed | Arcade, Survey, Meet SNAKD hidden until their phases (`settings.sections`) |
+| Hero: اطلب سناكد / شوف المنيو | Completed | Nachos photo (not repeated in carousel). Mascot added in Phase 2 |
+| Full menu without prices | Completed | 20 items, calories/allergens where verified |
+| Locations | Already implemented | Address, hours, phone, photos **awaiting info** |
+| Page-title padding on phones | Completed | Fix for Menu/Locations/About/Order |
 
-## Phase 2: Enhanced Brand Experience: **Deferred until Phase 1 approval**
-SNAKD Drops · What's New (show/hide) · Enhanced product profiles · QR-friendly menu (URLs already stable) · Mobile enhancements (sticky Order Now, transitions) · The SNAKD Experience gallery · FAQ
+## Phase 2: Mascot and brand personality: **Awaiting assets**
+Hero placement, partner section, Arcade host, survey invite/thanks, Meet SNAKD ("هلا والله، أنا سناكد…"), 404. Needs individual transparent renders (see "Assets needed").
 
-## Phase 3: Brand Engagement & Community: **Deferred**
-Social wall · Customer feedback (replaces the old survey) · Suggest a product · Launch notifications · Collaborations
+## Phase 3: SNAKD Arcade: **Deferred (next after approval)**
+X & O (friend / computer), Catch the Popcorn (30 s), SNAKD Run. Vanilla JS + canvas, one page each (`/arcade/xo/`, `/arcade/catch/`, `/arcade/run/`), loaded on demand, local best scores, Web Share. Mechanics can be built before sprites; not published until approved art exists.
 
-## Phase 4: Website Management & Growth: **Deferred**
-Lightweight CMS (today: edit `src/content.json`, run the build) · Analytics · Advanced SEO, branch pages, Search Console · Careers/franchise/partnership pages
+## Phase 4: Survey: **Awaiting approval of approach**
+Old Netlify backend is gone; GitHub Pages cannot store data. Proposal: Google Apps Script web app writing to a Google Sheet in SNAKD's Drive (honeypot + rate limit + submission IDs; CSV via Sheets). No hosting change.
 
-## Out of scope (owner decision)
-Direct ordering, cart, checkout, payments, accounts, OTP, loyalty, wallets, tracking, delivery/kitchen/POS/inventory, group ordering, subscriptions, gift cards, admin dashboards, native apps, AI recommendations.
+## Phase 5: Digital connectivity: **Deferred**
+`/links` page, branded 404 ("شكلنا أكلنا الصفحة!"), Snapchat/WhatsApp (need handles), privacy-friendly click analytics (needs tool choice).
 
-## Set aside from earlier work (kept in Git history, not deleted)
-- Old survey/voucher React build (`assets/index-home.js`, `assets/style-D57i_47x.css`): still in the repo, no longer linked.
-- PR #1 (SEO foundation): its share image, icons, manifest, robots and 404 are reused here.
-- PR #2 (interim order page with craving picker, menu search, offline cache): superseded. Recommend closing #1 and #2 once this is approved.
+## Phase 6: Final QA: **Deferred**
 
-## Needs owner input
-1. Store address, opening hours, phone, store photos, dine-in yes/no
-2. Official logo files for Keeta, Jahez, HungerStation (and Ninja if kept)
-3. Ninja: still active?
-4. Snapchat handle (if any)
-5. OK to show window prices?
-6. Current menu: Better Together contents; are Cheetos/Takis popcorn, Lemon & Mint Slush, hot dog, candy still sold?
-7. Calories for Happiness Box, SNAKD Combo, Boneless 10/15, Cheetos Loaded Fries; allergens for Happiness Box, SNAKD Combo, Cheetos Loaded Fries
-8. Approve Arabic manifesto wording and the "Signature" tag
-9. Analytics: which tool (if any) for counting Order Now / app clicks
+## Assets and information needed
+1. Mascot (transparent PNG, ≥1200 px): main pose; welcome/wave; thumbs-up/celebrate; gamer; confused/thinking (404)
+2. Game sprites: SNAKD run cycle (4–6 frames), jump, idle, hit (side view); SNAKD popcorn box; popcorn pieces; obstacles (sauce spill, giant fries, box)
+3. Official logos: Keeta, Jahez, HungerStation (+ Ninja if active)
+4. Ninja: still active?
+5. Store address, hours, phone, photos, dine-in yes/no
+6. Snapchat / WhatsApp handles
+7. Official golden/accent colour code (if it should join the palette) and the original brand guideline file
+8. Missing calories/allergens: Happiness Box, SNAKD Combo, Boneless 10/15, Cheetos Loaded Fries
+
+## Out of scope
+Direct ordering, cart, checkout, payments, accounts, OTP, loyalty, wallets, subscriptions, gift cards, delivery tracking, POS, inventory, kitchen, complex dashboards, native apps, extra mascots, extra games, chatbot, speaking mascot, 3D production.

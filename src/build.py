@@ -17,10 +17,17 @@ PAGES = ["home", "menu", "order", "locations", "about", "privacy"]
 SLUG = {"home": "", "menu": "menu/", "order": "order/", "locations": "locations/", "about": "about/", "privacy": "privacy/"}
 
 T = {
-    "nav": {"home": ("الرئيسية", "Home"), "menu": ("المنيو", "Menu"), "order": ("اطلب الحين", "Order Now"),
-            "locations": ("فروعنا", "Locations"), "about": ("عن سناكد", "About Us"), "privacy": ("الخصوصية", "Privacy")},
-    "order_now": ("اطلب الحين", "Order Now"),
-    "explore": ("شوف المنيو", "Explore the Menu"),
+    "nav": {"home": ("الرئيسية", "Home"), "menu": ("المنيو", "Menu"), "order": ("اطلب الآن", "Order Now"),
+            "locations": ("فروعنا", "Locations"), "about": ("عن سناكد", "About"), "privacy": ("الخصوصية", "Privacy")},
+    "order_now": ("اطلب الآن", "Order Now"),
+    "order_snakd": ("اطلب سناكد", "Order SNAKD"),
+    "crave_title": ("وش مشتهي اليوم؟", "What's your craving?"),
+    "crave_kicker": ("من مطبخنا", "From our kitchen"),
+    "prev": ("السابق", "Previous"), "next": ("التالي", "Next"),
+    "pause": ("إيقاف التدوير", "Pause rotation"), "play": ("تشغيل التدوير", "Resume rotation"),
+    "slide": ("الوجبة", "Meal"), "of": ("من", "of"),
+    "carousel_label": ("وجبات مختارة", "Featured meals"),
+    "explore": ("شوف المنيو", "Explore the menu"),
     "skip": ("تخطَّ إلى المحتوى", "Skip to content"),
     "menu_btn": ("القائمة", "Menu"),
     "lang_other": ("English", "عربي"),
@@ -36,9 +43,9 @@ T = {
     "fav_title": ("المفضلين", "The favourites"),
     "full_menu": ("المنيو كامل", "Full menu"),
     "order_kicker": ("التوصيل", "Delivery"),
-    "order_title": ("اطلب من أي مكان", "Order anywhere"),
-    "order_lead": ("سناكد موجود على تطبيقاتك المفضلة. اختر واحد وخلّ الباقي علينا.",
-                   "SNAKD is on your favourite delivery apps. Pick one and we'll do the rest."),
+    "order_title": ("وين ما كنت، سناكد يوصلك", "Get SNAKD wherever you are"),
+    "order_lead": ("اختار تطبيقك المفضل، والباقي علينا.",
+                   "Pick your favourite app. We'll handle the rest."),
     "order_on": ("اطلب من", "Order on"),
     "open": ("افتح", "Open"),
     "visit": ("تعال للشباك", "Visit our window"),
@@ -46,14 +53,14 @@ T = {
     "directions": ("الاتجاهات", "Directions"),
     "apps_note": ("الطلب والدفع والتوصيل تتم داخل تطبيق التوصيل.", "Ordering, payment and delivery happen inside the delivery app."),
     "find_kicker": ("زورنا", "Visit us"),
-    "find_title": ("تعال للشباك", "Find us"),
+    "find_title": ("تعالنا!", "Come visit us!"),
     "all_locations": ("كل الفروع", "All locations"),
     "get_directions": ("افتح في خرائط قوقل", "Get directions"),
     "takeaway": ("استلام", "Takeaway"),
     "dine_in": ("جلسات", "Dine-in"),
     "delivery": ("توصيل عبر التطبيقات", "Delivery via apps"),
     "follow_kicker": ("تابعنا", "Follow us"),
-    "follow_title": ("خلك قريب", "Stay close"),
+    "follow_title": ("خلك قريب", "Stay in the loop"),
     "about_more": ("قصتنا", "Our story"),
     "kcal": ("سعرة", "kcal"),
     "sar": ("ريال", "SAR"),
@@ -72,7 +79,7 @@ T = {
                       "Our kitchen handles gluten, wheat, egg, milk, soy and nuts. If you have an allergy, talk to our team before ordering."),
     "close": ("إغلاق", "Close"),
     "details": ("التفاصيل", "details"),
-    "order_page_title": ("اطلب الحين", "Order Now"),
+    "order_page_title": ("اطلب الآن", "Order Now"),
     "order_page_lead": ("اختر تطبيق التوصيل، أو تعال للشباك واستلم بنفسك.", "Choose a delivery app, or come to our window and pick it up."),
     "loc_title": ("فروعنا", "Locations"),
     "loc_lead": ("مكان واحد اليوم، والجاي أكثر.", "One spot today. More on the way."),
@@ -80,7 +87,6 @@ T = {
     "about_who": ("سناكد علامة سعودية للسناك، انولدت في الرياض. فشار طازج، ناتشوز، بونلس، جوانب مقرمشة وسلاش، مصنوعة للمشاركة.",
                   "SNAKD is a Saudi snack brand born in Riyadh. Fresh popcorn, nachos, boneless, crispy sides and slushes, made for sharing."),
     "contact": ("تواصل", "Contact"),
-    "explore": ("شوف المنيو", "Explore the Menu"),
     "footer_line": ("سناك سعودي، من قلب الرياض.", "A Saudi snack brand, born in Riyadh."),
     "rights": ("جميع الحقوق محفوظة", "All rights reserved"),
     "legacy": ("استبيان الفشار متوقف حالياً. شكراً لك! تقدر تطلب من هنا.", "The popcorn survey is paused for now. Thank you! You can order right here."),
@@ -156,8 +162,8 @@ def head(page, L, title, desc):
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="{SITE}/og-image.jpg">
 <link rel="preload" href="/assets/{'cairo-arabic-900-normal-DrpAh93K' if L == 'ar' else 'anton-latin-400-normal-CgrieXVz'}.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=1">
-<script src="/assets/site.js?v=1" defer></script>
+<link rel="stylesheet" href="/assets/site.css?v=2">
+<script src="/assets/site.js?v=2" defer></script>
 {jsonld(page, L)}
 </head>
 <body>
@@ -220,18 +226,18 @@ def partner_rows(L, with_visit=True):
         rows.append(f'<a class="partner" href="{E(p["url"])}" rel="noopener" target="_blank" data-partner="{p["id"]}">'
                     f'<span class="pl" aria-hidden="true">{logo}</span>'
                     f'<span class="pt"><small>{t("order_on", L)}</small><b>{E(name)}</b></span>'
-                    f'<span class="go">{t("open", L)} <span class="arrow">→</span></span></a>')
+                    f'<span class="go">{t("open", L)} <span class="arrow"><svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span></a>')
     if with_visit:
         st = STORES[0]
         rows.append(f'<a class="partner visit" href="{E(st["maps_url"])}" rel="noopener" target="_blank" data-partner="maps">'
-                    f'<span class="pl" aria-hidden="true">●</span>'
+                    f'<span class="pl" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="M12 22s7-6.4 7-12a7 7 0 10-14 0c0 5.6 7 12 7 12z" fill="currentColor"/><circle cx="12" cy="10" r="2.6" fill="#fff"/></svg></span>'
                     f'<span class="pt"><small>{t("visit_sub", L)}</small><b>{t("visit", L)}</b></span>'
-                    f'<span class="go">{t("directions", L)} <span class="arrow">→</span></span></a>')
+                    f'<span class="go">{t("directions", L)} <span class="arrow"><svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span></a>')
     return "".join(rows)
 
 def order_dialog(L):
     return f"""<dialog class="od" id="order-dialog" aria-labelledby="od-h">
-<button class="x" type="button" data-close aria-label="{t('close', L)}">×</button>
+<button class="x" type="button" data-close aria-label="{t('close', L)}"><svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
 <div class="in">
 <p class="kicker">{t('order_kicker', L)}</p>
 <h2 class="display" id="od-h">{t('order_title', L)}</h2>
@@ -294,7 +300,7 @@ def card(i, L, sizes="(max-width:560px) 50vw, 280px", eager=False):
 
 def product_dialog(L):
     return f"""<dialog class="pd" id="product-dialog" aria-labelledby="pd-h">
-<button class="x" type="button" data-close aria-label="{t('close', L)}">×</button>
+<button class="x" type="button" data-close aria-label="{t('close', L)}"><svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
 <div class="slot"></div>
 </dialog>
 """
@@ -304,13 +310,13 @@ def store_card(st, L, heading="h3"):
     photo = f'<img src="{E(st["photo"])}" alt="{E(name)}" loading="lazy">' if st["photo"] else '<span class="big latin">SNAKD<br><span>RIYADH</span></span>'
     lines = []
     if loc(st["address"], L):
-        lines.append(f'<li><span class="ic" aria-hidden="true">⌖</span><span>{E(loc(st["address"], L))}</span></li>')
+        lines.append(f'<li><span class="ic"><svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="M12 22s7-6.4 7-12a7 7 0 10-14 0c0 5.6 7 12 7 12z" fill="currentColor"/><circle cx="12" cy="10" r="2.6" fill="#fff"/></svg></span><span>{E(loc(st["address"], L))}</span></li>')
     else:
-        lines.append(f'<li><span class="ic" aria-hidden="true">⌖</span><span>{E(loc(st["city"], L))}</span></li>')
+        lines.append(f'<li><span class="ic"><svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="M12 22s7-6.4 7-12a7 7 0 10-14 0c0 5.6 7 12 7 12z" fill="currentColor"/><circle cx="12" cy="10" r="2.6" fill="#fff"/></svg></span><span>{E(loc(st["city"], L))}</span></li>')
     if loc(st["hours"], L):
-        lines.append(f'<li><span class="ic" aria-hidden="true">◷</span><span>{E(loc(st["hours"], L))}</span></li>')
+        lines.append(f'<li><span class="ic"><svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><span>{E(loc(st["hours"], L))}</span></li>')
     if st["phone"]:
-        lines.append(f'<li><span class="ic" aria-hidden="true">☎</span><a class="num" href="tel:{E(st["phone"])}">{E(st["phone"])}</a></li>')
+        lines.append(f'<li><span class="ic"><svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="M6.6 3h3l1.6 4.4-2.1 1.4a11 11 0 005.1 5.1l1.4-2.1L20 13.4v3A2.6 2.6 0 0117.4 19 14.4 14.4 0 013 4.6 2.6 2.6 0 016.6 3z" fill="currentColor"/></svg></span><a class="num" href="tel:{E(st["phone"])}">{E(st["phone"])}</a></li>')
     chips = [t("takeaway", L)] if st["services"].get("takeaway") else []
     if st["services"].get("dine_in"):
         chips.append(t("dine_in", L))
@@ -322,24 +328,64 @@ def store_card(st, L, heading="h3"):
 <{heading}>{E(name)}</{heading}>
 <ul>{''.join(lines)}</ul>
 <div style="display:flex;flex-wrap:wrap;gap:8px">{chip_html}</div>
-<div class="acts"><a class="btn btn-red" href="{E(st['maps_url'])}" rel="noopener" target="_blank" data-partner="maps">{t('get_directions', L)} <span class="arrow">→</span></a>
+<div class="acts"><a class="btn btn-red" href="{E(st['maps_url'])}" rel="noopener" target="_blank" data-partner="maps">{t('get_directions', L)} <span class="arrow"><svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
 <a class="btn btn-line" href="{url('order', L)}" data-order>{t('order_now', L)}</a></div>
 </div>
 </article>"""
 
 def social_block(L):
-    return "".join(f'<a class="soc" href="{E(s["url"])}" rel="noopener" target="_blank" data-social="{s["id"]}"><span><b>{E(s["name"])}</b><small>{E(s["handle"])}</small></span><span class="go arrow" aria-hidden="true">→</span></a>' for s in SOCIAL)
+    return "".join(f'<a class="soc" href="{E(s["url"])}" rel="noopener" target="_blank" data-social="{s["id"]}"><span><b>{E(s["name"])}</b><small>{E(s["handle"])}</small></span><span class="go"><span class="arrow"><svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span></a>' for s in SOCIAL)
 
 def page_end(L, product=False):
     return order_dialog(L) + (product_dialog(L) if product else "") + footer(L) + "</body>\n</html>\n"
 
 # ---------- pages ----------
+def showcase(L):
+    ids = S.get("showcase", [])
+    items = [next(i for i in ITEMS if i["id"] == x) for x in ids]
+    n = len(items)
+    slides = ""
+    for k, i in enumerate(items):
+        name, desc = loc(i["name"], L), loc(i["desc"], L)
+        tags = "".join(f'<span class="tag {g}">{T["tag"][g][0 if L == "ar" else 1]}</span>' for g in i["tags"])
+        img = img_tag(i["photo"], name, "(max-width:900px) calc(100vw - 40px), 600px", eager=False)
+        slides += (f'<div class="slide{" on" if k == 0 else ""}" id="meal-{i["id"]}" role="group" aria-roledescription="{"شريحة" if L == "ar" else "slide"}" '
+                   f'aria-label="{k + 1} {t("of", L)} {n}"{"" if k == 0 else " aria-hidden=true"}>'
+                   f'<div class="s-img">{img}</div>'
+                   f'<div class="s-txt"><span class="tags">{tags}</span><p class="s-num num">0{k + 1} / 0{n}</p>'
+                   f'<h3 class="display">{E(name)}</h3><p class="lead">{E(desc)}</p>'
+                   f'<div class="ctas"><a class="btn btn-red" href="{url("order", L)}" data-order{"" if k == 0 else " tabindex=-1"}>{t("order_snakd", L)} <span class="arrow"><svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>'
+                   f'<a class="btn btn-line" href="{url("menu", L)}#{i["id"]}"{"" if k == 0 else " tabindex=-1"}>{t("explore", L)}</a></div></div></div>')
+    dots = "".join(f'<button type="button" class="dot{" on" if k == 0 else ""}" aria-label="{t("slide", L)} {k + 1}"{" aria-current=true" if k == 0 else ""}></button>' for k in range(n))
+    return f"""<section class="crave" aria-labelledby="crave-h">
+<div class="wrap">
+<div class="sec-head"><div><p class="kicker">{t('crave_kicker', L)}</p><h2 class="display" id="crave-h">{t('crave_title', L)}</h2></div>
+<a class="btn btn-line" href="{url('menu', L)}">{t('full_menu', L)} <span class="arrow"><svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></div>
+<div class="carousel" aria-roledescription="{'عرض متحرك' if L == 'ar' else 'carousel'}" aria-label="{t('carousel_label', L)}" data-interval="4500">
+<div class="slides" aria-live="off">{slides}</div>
+<div class="c-ctrl">
+<button type="button" class="c-btn c-prev" aria-label="{t('prev', L)}"><span class="arrow"><svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="M20 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+<div class="dots">{dots}</div>
+<button type="button" class="c-btn c-next" aria-label="{t('next', L)}"><span class="arrow"><svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+<button type="button" class="c-btn c-pause" aria-label="{t('pause', L)}" data-pause="{t('pause', L)}" data-play="{t('play', L)}"><span class="i-pause" aria-hidden="true"></span></button>
+</div>
+</div>
+</div>
+</section>
+"""
+
+def partner_tiles(L):
+    tiles = ""
+    for p in PARTNERS:
+        name = loc(p["name"], L)
+        mark = f'<img src="{E(p["logo"])}" alt="" width="120" height="48">' if p["logo"] else f'<span class="pt-name">{E(name)}</span>'
+        tiles += (f'<a class="ptile" href="{E(p["url"])}" rel="noopener" target="_blank" data-partner="{p["id"]}">'
+                  f'{mark}<span class="sr">{t("order_on", L)} {E(name)}</span><span class="pt-go">{t("order_on", L)} <span class="arrow"><svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span></a>')
+    return f'<div class="ptiles">{tiles}</div>'
+
 def p_home(L):
-    feat = [i for i in ITEMS if i["featured"]][:8]
-    strip_words = T["strip"][0 if L == "ar" else 1] * 4
-    strip = "".join(f"<span>{E(w)}</span><span aria-hidden=\"true\">✦</span>" for w in strip_words)
-    a = C["about"]
     st = STORES[0]
+    sec = S.get("sections", {})
     out = head("home", L, "SNAKD سناكد | " + ("سناك سعودي من الرياض" if L == "ar" else "Saudi snack brand, Riyadh"),
                t("hero_lead", L)) + header("home", L)
     out += f"""<main id="main">
@@ -350,49 +396,32 @@ def p_home(L):
 <p class="kicker">{t('kicker', L)}</p>
 <h1 class="display">{t('hero_1', L)}<br><span class="r">{t('hero_2', L)}</span></h1>
 <p class="lead">{t('hero_lead', L)}</p>
-<div class="ctas"><a class="btn btn-red" href="{url('order', L)}" data-order>{t('order_now', L)} <span class="arrow">→</span></a>
+<div class="ctas"><a class="btn btn-red" href="{url('order', L)}" data-order>{t('order_snakd', L)} <span class="arrow"><svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
 <a class="btn btn-line" href="{url('menu', L)}">{t('explore', L)}</a></div>
 </div>
-<div class="hero-img"><img src="/img/hero-720.webp" srcset="/img/hero-560.webp 560w, /img/hero-720.webp 720w, /img/hero-960.webp 960w, /img/hero-1254.webp 1254w" sizes="(max-width:900px) calc(100vw - 40px), 560px" width="720" height="720" alt="{'سناكد كومبو: فشار، ناتشوز، أصابع موزاريلا وبونلس' if L == 'ar' else 'SNAKD Combo: popcorn, nachos, mozzarella sticks and boneless wings'}" fetchpriority="high">
-<span class="hero-tag"><b>●</b> {t('hero_tag', L)}</span></div>
+<div class="hero-img"><img src="/img/hero-nachos-720.webp" srcset="/img/hero-nachos-560.webp 560w, /img/hero-nachos-720.webp 720w, /img/hero-nachos-960.webp 960w, /img/hero-nachos-1254.webp 1254w" sizes="(max-width:900px) calc(100vw - 40px), 560px" width="720" height="720" alt="{'ناتشوز يور واي من سناكد مع صوص الجبن والسالسا' if L == 'ar' else 'SNAKD Nachos Your Way with cheese sauce and salsa'}" fetchpriority="high"></div>
 </div>
 </section>
-<div class="strip" aria-hidden="true"><div class="run">{strip}</div></div>
 
-<section aria-labelledby="fav-h">
+{showcase(L)}
+
+<section class="red partners-sec" aria-labelledby="ord-h">
 <div class="wrap">
-<div class="sec-head"><div><p class="kicker">{t('fav_kicker', L)}</p><h2 class="display" id="fav-h">{t('fav_title', L)}</h2></div>
-<a class="btn btn-line" href="{url('menu', L)}">{t('full_menu', L)} <span class="arrow">→</span></a></div>
-<div class="grid">{''.join(card(i, L) for i in feat)}</div>
-</div>
-</section>
-
-<section class="dark on-dark" aria-labelledby="ord-h">
-<div class="wrap split">
-<div><p class="kicker">{t('order_kicker', L)}</p><h2 class="display" id="ord-h" style="font-size:clamp(44px,6vw,76px)">{t('order_title', L)}</h2>
-<p class="lead">{t('order_lead', L)}</p></div>
-<div class="partners">{partner_rows(L, with_visit=False)}</div>
+<div class="sec-head"><div><p class="kicker">{t('order_kicker', L)}</p><h2 class="display" id="ord-h">{t('order_title', L)}</h2>
+<p class="lead">{t('order_lead', L)}</p></div></div>
+{partner_tiles(L)}
 </div>
 </section>
 
 <section aria-labelledby="find-h">
 <div class="wrap">
 <div class="sec-head"><div><p class="kicker">{t('find_kicker', L)}</p><h2 class="display" id="find-h">{t('find_title', L)}</h2></div>
-<a class="btn btn-line" href="{url('locations', L)}">{t('all_locations', L)} <span class="arrow">→</span></a></div>
+<a class="btn btn-line" href="{url('locations', L)}">{t('all_locations', L)} <span class="arrow"><svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></div>
 {store_card(st, L)}
 </div>
 </section>
 
-<section class="red" aria-labelledby="ab-h">
-<div class="wrap">
-<p class="kicker" style="color:var(--white)">{E(loc(a['kicker'], L))}</p>
-<h2 class="quote" id="ab-h">{E(loc(a['title'], L))}</h2>
-<p class="lead" style="color:var(--white)">{E(loc(a['body'], L))}</p>
-<div class="ctas" style="margin-top:24px"><a class="btn btn-line" href="{url('about', L)}" style="color:var(--white)">{t('about_more', L)} <span class="arrow">→</span></a></div>
-</div>
-</section>
-
-<section aria-labelledby="soc-h">
+<section class="soft" aria-labelledby="soc-h">
 <div class="wrap">
 <div class="sec-head"><div><p class="kicker">{t('follow_kicker', L)}</p><h2 class="display" id="soc-h">{t('follow_title', L)}</h2></div></div>
 <div class="social">{social_block(L)}</div>
@@ -400,7 +429,7 @@ def p_home(L):
 </section>
 </main>
 """
-    return out + page_end(L, product=True)
+    return out + page_end(L)
 
 def p_menu(L):
     chips = "".join(f'<a href="#{c["id"]}">{E(loc(c["name"], L))}</a>' for c in CATS)
@@ -416,7 +445,7 @@ def p_menu(L):
                 else "The SNAKD menu: popcorn, nachos, boneless, sides and slushes, with calories and allergens.")) + header("menu", L)
     out += f"""<main id="main">
 <div class="wrap page-head"><p class="kicker">SNAKD</p><h1 class="display">{t('menu_title', L)}</h1><p class="lead">{t('menu_lead', L)}</p>
-<div class="ctas" style="margin-top:22px"><a class="btn btn-red" href="{url('order', L)}" data-order>{t('order_now', L)} <span class="arrow">→</span></a></div></div>
+<div class="ctas" style="margin-top:22px"><a class="btn btn-red" href="{url('order', L)}" data-order>{t('order_now', L)} <span class="arrow"><svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></div></div>
 <nav class="cats" aria-label="{'أقسام المنيو' if L == 'ar' else 'Menu categories'}"><div class="wrap">{chips}</div></nav>
 <div class="wrap">{blocks}<div class="note-box">{notes}</div></div>
 <div style="height:60px"></div>
@@ -443,9 +472,9 @@ def p_locations(L):
     out += f"""<main id="main">
 <div class="wrap page-head"><p class="kicker">{t('find_kicker', L)}</p><h1 class="display">{t('loc_title', L)}</h1><p class="lead">{t('loc_lead', L)}</p></div>
 <section style="padding-top:28px"><div class="wrap" style="display:grid;gap:24px">{cards}</div></section>
-<section class="dark on-dark" style="padding:56px 0"><div class="wrap split">
-<div><p class="kicker">{t('order_kicker', L)}</p><h2 class="display" style="font-size:clamp(40px,5vw,64px)">{t('order_title', L)}</h2></div>
-<div class="partners">{partner_rows(L, with_visit=False)}</div></div></section>
+<section class="red partners-sec"><div class="wrap">
+<div class="sec-head"><div><p class="kicker">{t('order_kicker', L)}</p><h2 class="display">{t('order_title', L)}</h2></div></div>
+{partner_tiles(L)}</div></section>
 </main>
 """
     return out + page_end(L)
@@ -462,10 +491,10 @@ def p_about(L):
 <div><p class="kicker">{E(loc(a['kicker'], L))}</p><h2 class="quote" style="color:var(--black)">{E(loc(a['title'], L))}</h2><p class="lead">{E(loc(a['body'], L))}</p>
 <div class="badges">{badges}</div></div>
 </div></section>
-<section class="dark"><div class="wrap"><p class="kicker">{'قواعدنا' if L == 'ar' else 'House rules'}</p><ol class="manifesto">{rules}</ol></div></section>
+<section class="soft"><div class="wrap"><p class="kicker">{'قواعدنا' if L == 'ar' else 'House rules'}</p><ol class="manifesto">{rules}</ol></div></section>
 <section class="red"><div class="wrap"><p class="quote">{E(loc(a['share'], L))}</p>
 <p class="display" style="font-size:clamp(28px,4vw,44px);margin-top:28px;color:var(--black)">{t('hero_1', L)} {t('hero_2', L)}</p>
-<div class="ctas" style="margin-top:28px;display:flex;gap:12px;flex-wrap:wrap"><a class="btn" style="background:var(--black);color:var(--white)" href="{url('order', L)}" data-order>{t('order_now', L)} <span class="arrow">→</span></a>
+<div class="ctas" style="margin-top:28px;display:flex;gap:12px;flex-wrap:wrap"><a class="btn" style="background:var(--black);color:var(--white)" href="{url('order', L)}" data-order>{t('order_now', L)} <span class="arrow"><svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
 <a class="btn btn-line" style="color:var(--white)" href="{url('menu', L)}">{t('explore', L)}</a></div></div></section>
 <section><div class="wrap"><div class="sec-head"><div><p class="kicker">{t('follow_kicker', L)}</p><h2 class="display">{t('follow_title', L)}</h2></div></div><div class="social">{social_block(L)}</div></div></section>
 </main>

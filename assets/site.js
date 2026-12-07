@@ -86,6 +86,60 @@
     if (deep) { deep.scrollIntoView({ block: 'center' }); $('.hit', deep).click(); }
   }
 
+  /* Five-meal carousel: auto-rotates, loops, swipe, arrows, dots, pause.
+     Stops on hover/focus/touch; never auto-rotates with reduced motion. */
+  var car = $('.carousel');
+  if (car) {
+    var slides = $$('.slide', car), dots = $$('.dot', car), n = slides.length, cur = 0, timer = null;
+    var rtl = html.dir === 'rtl', ms = +car.getAttribute('data-interval') || 4500;
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var pauseBtn = $('.c-pause', car), userPaused = reduce, hold = false;
+    function show(i) {
+      cur = (i + n) % n;
+      slides.forEach(function (s, k) {
+        var on = k === cur;
+        s.classList.toggle('on', on);
+        if (on) s.removeAttribute('aria-hidden'); else s.setAttribute('aria-hidden', 'true');
+        $$('a,button', s).forEach(function (a) { if (on) a.removeAttribute('tabindex'); else a.setAttribute('tabindex', '-1'); });
+        var im = $('img', s); if (im && im.loading === 'lazy' && Math.abs(k - cur) <= 1) im.loading = 'eager';
+      });
+      dots.forEach(function (d, k) { d.classList.toggle('on', k === cur); if (k === cur) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current'); });
+    }
+    function stop() { clearInterval(timer); timer = null; }
+    function start() { stop(); if (!userPaused && !hold && !d.hidden) timer = setInterval(function () { show(cur + 1); }, ms); }
+    function setPaused(p) {
+      userPaused = p;
+      pauseBtn.classList.toggle('paused', p);
+      pauseBtn.setAttribute('aria-label', pauseBtn.getAttribute(p ? 'data-play' : 'data-pause'));
+      p ? stop() : start();
+    }
+    $('.c-next', car).addEventListener('click', function () { show(cur + 1); start(); });
+    $('.c-prev', car).addEventListener('click', function () { show(cur - 1); start(); });
+    dots.forEach(function (dt, k) { dt.addEventListener('click', function () { show(k); start(); }); });
+    pauseBtn.addEventListener('click', function () { setPaused(!userPaused); });
+    car.addEventListener('mouseenter', function () { hold = true; stop(); });
+    car.addEventListener('mouseleave', function () { hold = false; start(); });
+    car.addEventListener('focusin', function () { hold = true; stop(); });
+    car.addEventListener('focusout', function (e) { if (!car.contains(e.relatedTarget)) { hold = false; start(); } });
+    car.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      var fwd = (e.key === 'ArrowRight') !== rtl;
+      show(cur + (fwd ? 1 : -1)); e.preventDefault();
+    });
+    // swipe: a horizontal drag of 40px or more changes slide (direction follows reading order)
+    var sx = 0, sy = 0, tracking = false, list = $('.slides', car);
+    list.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse') return; tracking = true; sx = e.clientX; sy = e.clientY; hold = true; stop(); });
+    list.addEventListener('pointerup', function (e) {
+      if (!tracking) return; tracking = false;
+      var dx = e.clientX - sx, dy = e.clientY - sy;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { var fwd = (dx < 0) !== rtl; show(cur + (fwd ? 1 : -1)); }
+      hold = false; start();
+    });
+    list.addEventListener('pointercancel', function () { tracking = false; hold = false; start(); });
+    d.addEventListener('visibilitychange', function () { d.hidden ? stop() : start(); });
+    if (reduce) setPaused(true); else start();
+  }
+
   /* Menu: highlight the category in view */
   var chips = $$('.cats a');
   if (chips.length && 'IntersectionObserver' in window) {
