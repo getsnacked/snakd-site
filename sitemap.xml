@@ -7,6 +7,10 @@
 <url><loc>https://getsnacked.app/about/</loc><xhtml:link rel="alternate" hreflang="ar" href="https://getsnacked.app/about/"/><xhtml:link rel="alternate" hreflang="en" href="https://getsnacked.app/en/about/"/></url>
 <url><loc>https://getsnacked.app/privacy/</loc><xhtml:link rel="alternate" hreflang="ar" href="https://getsnacked.app/privacy/"/><xhtml:link rel="alternate" hreflang="en" href="https://getsnacked.app/en/privacy/"/></url>
 <url><loc>https://getsnacked.app/survey/</loc><xhtml:link rel="alternate" hreflang="ar" href="https://getsnacked.app/survey/"/><xhtml:link rel="alternate" hreflang="en" href="https://getsnacked.app/en/survey/"/></url>
+<url><loc>https://getsnacked.app/games/</loc><xhtml:link rel="alternate" hreflang="ar" href="https://getsnacked.app/games/"/><xhtml:link rel="alternate" hreflang="en" href="https://getsnacked.app/en/games/"/></url>
+<url><loc>https://getsnacked.app/games/xo/</loc><xhtml:link rel="alternate" hreflang="ar" href="https://getsnacked.app/games/xo/"/><xhtml:link rel="alternate" hreflang="en" href="https://getsnacked.app/en/games/xo/"/></url>
+<url><loc>https://getsnacked.app/games/catch/</loc><xhtml:link rel="alternate" hreflang="ar" href="https://getsnacked.app/games/catch/"/><xhtml:link rel="alternate" hreflang="en" href="https://getsnacked.app/en/games/catch/"/></url>
+<url><loc>https://getsnacked.app/games/run/</loc><xhtml:link rel="alternate" hreflang="ar" href="https://getsnacked.app/games/run/"/><xhtml:link rel="alternate" hreflang="en" href="https://getsnacked.app/en/games/run/"/></url>
 <url><loc>https://getsnacked.app/en/</loc><xhtml:link rel="alternate" hreflang="ar" href="https://getsnacked.app/"/><xhtml:link rel="alternate" hreflang="en" href="https://getsnacked.app/en/"/></url>
 <url><loc>https://getsnacked.app/en/menu/</loc><xhtml:link rel="alternate" hreflang="ar" href="https://getsnacked.app/menu/"/><xhtml:link rel="alternate" hreflang="en" href="https://getsnacked.app/en/menu/"/></url>
 <url><loc>https://getsnacked.app/en/order/</loc><xhtml:link rel="alternate" hreflang="ar" href="https://getsnacked.app/order/"/><xhtml:link rel="alternate" hreflang="en" href="https://getsnacked.app/en/order/"/></url>
@@ -14,4 +18,8 @@
 <url><loc>https://getsnacked.app/en/about/</loc><xhtml:link rel="alternate" hreflang="ar" href="https://getsnacked.app/about/"/><xhtml:link rel="alternate" hreflang="en" href="https://getsnacked.app/en/about/"/></url>
 <url><loc>https://getsnacked.app/en/privacy/</loc><xhtml:link rel="alternate" hreflang="ar" href="https://getsnacked.app/privacy/"/><xhtml:link rel="alternate" hreflang="en" href="https://getsnacked.app/en/privacy/"/></url>
 <url><loc>https://getsnacked.app/en/survey/</loc><xhtml:link rel="alternate" hreflang="ar" href="https://getsnacked.app/survey/"/><xhtml:link rel="alternate" hreflang="en" href="https://getsnacked.app/en/survey/"/></url>
+<url><loc>https://getsnacked.app/en/games/</loc><xhtml:link rel="alternate" hreflang="ar" href="https://getsnacked.app/games/"/><xhtml:link rel="alternate" hreflang="en" href="https://getsnacked.app/en/games/"/></url>
+<url><loc>https://getsnacked.app/en/games/xo/</loc><xhtml:link rel="alternate" hreflang="ar" href="https://getsnacked.app/games/xo/"/><xhtml:link rel="alternate" hreflang="en" href="https://getsnacked.app/en/games/xo/"/></url>
+<url><loc>https://getsnacked.app/en/games/catch/</loc><xhtml:link rel="alternate" hreflang="ar" href="https://getsnacked.app/games/catch/"/><xhtml:link rel="alternate" hreflang="en" href="https://getsnacked.app/en/games/catch/"/></url>
+<url><loc>https://getsnacked.app/en/games/run/</loc><xhtml:link rel="alternate" hreflang="ar" href="https://getsnacked.app/games/run/"/><xhtml:link rel="alternate" hreflang="en" href="https://getsnacked.app/en/games/run/"/></url>
 </urlset>

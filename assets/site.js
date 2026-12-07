@@ -339,6 +339,12 @@
     forget.addEventListener('click', function () { try { localStorage.removeItem(PIN); } catch (e) {} savedPin = null; pinMode(false); pinIn.focus(); });
   }
 
+  /* Games landing: show personal bests saved on this device */
+  $$('[data-best]').forEach(function (b) {
+    var v = Number(store('snakd_best_' + b.getAttribute('data-best')) || 0);
+    if (v > 0) { b.querySelector('b').textContent = v; b.hidden = false; }
+  });
+
   /* Menu: highlight the category in view */
   var chips = $$('.cats a');
   if (chips.length && 'IntersectionObserver' in window) {

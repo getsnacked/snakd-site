@@ -5,7 +5,7 @@ Usage:  python3 src/build.py
 Writes static HTML for every page in Arabic (/) and English (/en/), plus sitemap.xml.
 Standard library only. No other dependencies.
 """
-import html, json, os, pathlib, sys
+import html, json, os, pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 C = json.loads((ROOT / "src" / "content.json").read_text(encoding="utf-8"))
@@ -14,17 +14,25 @@ SITE = S["site_url"].rstrip("/")
 S["survey_endpoint"] = os.environ.get("SNAKD_SURVEY_ENDPOINT", S.get("survey_endpoint", ""))  # test override
 PREVIEW = "--preview" in sys.argv          # preview build: survey visible even without an endpoint (answers not saved)
 SURVEY_ON = S.get("sections", {}).get("survey") and (bool(S.get("survey_endpoint")) or PREVIEW)
+GAMES_ON = bool(S.get("sections", {}).get("games"))
+GAME_PAGES = ("games", "game-xo", "game-catch", "game-run")
+def nav_pages(drawer=False):
+    base = ["home", "menu"] + (["order"] if drawer else []) + (["games"] if GAMES_ON else []) + ["locations", "about"]
+    return base
+def is_current(p, page):
+    return p == page or (p == "games" and page.startswith("game-"))
 E = lambda s: html.escape(str(s), quote=True)
 
 ARROW = '<svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 
-PAGES = ["home", "menu", "order", "locations", "about", "privacy", "survey", "staff"]
-SLUG = {"home": "", "menu": "menu/", "order": "order/", "locations": "locations/", "about": "about/", "privacy": "privacy/", "survey": "survey/", "staff": "staff/"}
+PAGES = ["home", "menu", "order", "locations", "about", "privacy", "survey", "staff", "games", "game-xo", "game-catch", "game-run"]
+SLUG = {"home": "", "menu": "menu/", "order": "order/", "locations": "locations/", "about": "about/", "privacy": "privacy/", "survey": "survey/", "staff": "staff/",
+        "games": "games/", "game-xo": "games/xo/", "game-catch": "games/catch/", "game-run": "games/run/"}
 
 T = {
     "nav": {"home": ("الرئيسية", "Home"), "menu": ("المنيو", "Menu"), "order": ("اطلب الآن", "Order Now"),
             "locations": ("فروعنا", "Locations"), "about": ("عن سناكد", "About"), "privacy": ("الخصوصية", "Privacy"),
-            "survey": ("رأيك يفرق معنا", "Your feedback")},
+            "survey": ("رأيك يفرق معنا", "Your feedback"), "games": ("الألعاب", "Games")},
     "order_now": ("اطلب الآن", "Order Now"),
     "order_snakd": ("اطلب سناكد", "Order SNAKD"),
     "crave_title": ("وش مشتهي اليوم؟", "What's your craving?"),
@@ -226,13 +234,29 @@ def head(page, L, title, desc):
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="{SITE}/og-image.jpg">
 <link rel="preload" href="/assets/{'cairo-arabic-900-normal-DrpAh93K' if L == 'ar' else 'anton-latin-400-normal-CgrieXVz'}.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=5">
-<script src="/assets/site.js?v=5" defer></script>
-{jsonld(page, L)}
+<link rel="stylesheet" href="/assets/site.css?v=6">
+<script src="/assets/site.js?v=6" defer></script>
+{game_head(page)}{jsonld(page, L)}
 </head>
 <body>
 <a class="skip" href="#main">{t('skip', L)}</a>
 """
+
+GAMES_V = "1"
+def game_head(page):
+    if page not in GAME_PAGES:
+        return ""
+    css = (ROOT / "assets" / "games" / "games.css").read_text(encoding="utf-8")
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    css = re.sub(r"\s*\n\s*", "", css)
+    out = f"<style>{css}</style>\n"
+    if page == "games":
+        out += '<link rel="preload" as="image" href="/img/mascot/hero-sm.webp" imagesrcset="/img/mascot/hero-sm.webp 282w, /img/mascot/hero.webp 565w" imagesizes="(max-width:760px) 220px, 340px" fetchpriority="high">\n'
+    if page.startswith("game-"):
+        gid = page[5:]
+        out += (f'<script src="/assets/games/kit.js?v={GAMES_V}" defer></script>\n'
+                f'<script src="/assets/games/{gid}.js?v={GAMES_V}" defer></script>\n')
+    return out
 
 def jsonld(page, L):
     st = STORES[0]
@@ -262,12 +286,12 @@ def jsonld(page, L):
     return '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "</script>"
 
 def header(page, L):
-    links = "".join(f'<a href="{url(p, L)}"{" aria-current=page" if p == page else ""}>{T["nav"][p][0 if L == "ar" else 1]}</a>'
-                    for p in ["home", "menu", "locations", "about"])
+    links = "".join(f'<a href="{url(p, L)}"{" aria-current=page" if is_current(p, page) else ""}>{T["nav"][p][0 if L == "ar" else 1]}</a>'
+                    for p in nav_pages())
     other = "en" if L == "ar" else "ar"
     lang = f'<a class="lang" href="{url(page, other)}" hreflang="{other}" lang="{other}" data-lang-switch="{other}">{t("lang_other", L)}</a>'
-    dlinks = "".join(f'<a class="d-link" href="{url(p, L)}"{" aria-current=page" if p == page else ""}>{T["nav"][p][0 if L == "ar" else 1]}</a>'
-                     for p in ["home", "menu", "order", "locations", "about"])
+    dlinks = "".join(f'<a class="d-link" href="{url(p, L)}"{" aria-current=page" if is_current(p, page) else ""}>{T["nav"][p][0 if L == "ar" else 1]}</a>'
+                     for p in nav_pages(True))
     soc = "".join(f'<a class="btn btn-line btn-sm" href="{E(s["url"])}" rel="noopener" target="_blank">{E(s["name"])}</a>' for s in SOCIAL)
     return f"""<header class="hdr">
 <div class="wrap">
@@ -315,8 +339,7 @@ def order_dialog(L):
 """
 
 def footer(L):
-    nav_pages = ["home", "menu", "order", "locations", "about"]
-    nav = "".join(f'<li><a href="{url(p, L)}">{T["nav"][p][0 if L == "ar" else 1]}</a></li>' for p in nav_pages)
+    nav = "".join(f'<li><a href="{url(p, L)}">{T["nav"][p][0 if L == "ar" else 1]}</a></li>' for p in nav_pages(True))
     soc = "".join(f'<li><a href="{E(s["url"])}" rel="noopener" target="_blank" data-social="{s["id"]}">{E(s["name"])} <span class="num">{E(s["handle"])}</span></a></li>' for s in SOCIAL)
     if SURVEY_ON:
         soc += f'<li><a href="{url("survey", L)}">{t("feedback", L)}</a></li>'
@@ -716,15 +739,97 @@ def p_staff(L):
     return out + page_end(L)
 
 
-BUILDERS = {"home": p_home, "menu": p_menu, "order": p_order, "locations": p_locations, "about": p_about, "privacy": p_privacy, "survey": p_survey, "staff": p_staff}
+
+GAMES = [
+    {"id": "xo", "sprite": "gamer", "theme": "red",
+     "name": ("تحدّى سناكد", "Beat the Boss — XO"),
+     "tag": ("سناكد الحكم، وأنت المتحدي. خلنا نشوف مستواك!", "SNAKD hosts, you challenge. Let's see what you've got."),
+     "meta": ("ضد سناكد أو مع خويك", "Vs SNAKD or a friend"),
+     "help": ("اضغط على أي مربع عشان تلعب. ثلاثة على خط واحد وتفوز.", "Tap a square to play. Three in a row wins.")},
+    {"id": "catch", "sprite": "bucket", "theme": "gold",
+     "name": ("لمّ البوب كورن", "Catch the Popcorn"),
+     "tag": ("30 ثانية، لمّ أكثر ما تقدر. انتبه من المحروق!", "30 seconds. Catch all you can and dodge the burnt ones."),
+     "meta": ("30 ثانية", "30 seconds"),
+     "help": ("حرّك سناكد بإصبعك أو بالأسهم ← →. البوب كورن الذهبي بـ3 نقاط، والمحروق ينقص 5.", "Drag or use ← → to move SNAKD. Golden popcorn is worth 3, burnt costs 5.")},
+    {"id": "run", "sprite": "run", "theme": "dark",
+     "name": ("ركضة سناكد", "SNAKD RUN"),
+     "tag": ("اركض ولمّ البوب كورن!", "Run, jump and grab the popcorn!"),
+     "meta": ("ركض بلا نهاية", "Endless runner"),
+     "help": ("اضغط على الشاشة أو المسافة أو ↑ للقفز. اضغط مطوّل لقفزة أعلى.", "Tap, Space or ↑ to jump. Hold for a higher jump.")},
+]
+G_T = {
+    "kicker": ("الألعاب", "Games"),
+    "title": ("العب مع سناكد", "Play with SNAKD"),
+    "lead": ("جاهز تتحدى سناكد؟ ثلاث ألعاب سريعة، وأفضل نتيجة لك تنحفظ على جهازك.", "Ready to take on SNAKD? Three quick games, and your best score is saved on this device."),
+    "play": ("يلا نلعب", "Let's play"),
+    "best": ("أفضل نتيجة", "Your best"),
+    "back": ("كل الألعاب", "All games"),
+    "more": ("جولة في لعبة ثانية؟", "Fancy another game?"),
+    "loading": ("لحظة، نجهّز اللعبة…", "Getting the game ready…"),
+    "nojs": ("الألعاب تحتاج JavaScript.", "The games need JavaScript."),
+    "sound": ("الصوت", "Sound"),
+    "note": ("بدون تسجيل وبدون جوائز. بس متعة.", "No sign-up, no prizes. Just fun."),
+}
+def gt(k, L): return G_T[k][0 if L == "ar" else 1]
+def gl(g, k, L): return g[k][0 if L == "ar" else 1]
+
+def p_games(L):
+    out = head("games", L, (f"{gt('title', L)} | SNAKD سناكد" if L == "ar" else f"{gt('title', L)} | SNAKD"), gt("lead", L)) + header("games", L)
+    cards = ""
+    for k, g in enumerate(GAMES):
+        cards += f"""<li class="gcard gc-{g['theme']}">
+<a class="gc-link" href="{url('game-' + g['id'], L)}">
+<span class="gc-art" aria-hidden="true"><span class="gc-burst"></span><img src="/img/mascot/{g['sprite']}.webp" alt="" width="180" height="180" loading="{'eager' if k == 0 else 'lazy'}" decoding="async"></span>
+<span class="gc-body"><span class="gc-n num">0{k + 1}</span><span class="gc-meta">{gl(g, 'meta', L)}</span>
+<span class="gc-title">{gl(g, 'name', L)}</span><span class="gc-tag">{gl(g, 'tag', L)}</span>
+<span class="gc-foot"><span class="gc-best" data-best="{g['id']}" hidden>{gt('best', L)}: <b class="num"></b></span><span class="btn btn-red gc-play">{gt('play', L)} <span class="arrow">{ARROW}</span></span></span></span>
+</a></li>"""
+    out += f"""<main id="main" class="g-main">
+<section class="g-hero"><div class="wrap g-hero-in">
+<div class="g-hero-txt"><p class="kicker">{gt('kicker', L)}</p><h1 class="display">{gt('title', L)}</h1><p class="lead">{gt('lead', L)}</p><p class="muted g-note">{gt('note', L)}</p></div>
+<div class="g-hero-art" aria-hidden="true"><span class="g-hero-glow"></span><img src="/img/mascot/hero.webp" srcset="/img/mascot/hero-sm.webp 282w, /img/mascot/hero.webp 565w" sizes="(max-width:760px) 220px, 340px" width="565" height="584" alt="" fetchpriority="high"></div>
+</div></section>
+<section class="g-list-sec"><div class="wrap"><ul class="g-list">{cards}</ul></div></section>
+</main>
+"""
+    return out + page_end(L)
+
+def p_game(L, gid):
+    g = next(x for x in GAMES if x["id"] == gid)
+    name = gl(g, "name", L)
+    out = head("game-" + gid, L, f"{name} | SNAKD" + (" سناكد" if L == "ar" else ""), gl(g, "tag", L)) + header("game-" + gid, L)
+    others = "".join(f'<a class="g-other gc-{o["theme"]}" href="{url("game-" + o["id"], L)}"><img src="/img/mascot/{o["sprite"]}.webp" alt="" width="64" height="64" loading="lazy"><span>{gl(o, "name", L)}</span></a>' for o in GAMES if o["id"] != gid)
+    out += f"""<main id="main" class="g-main g-play-page">
+<div class="wrap g-wrap">
+<div class="g-top"><a class="g-back" href="{url('games', L)}"><span class="arrow back">{ARROW}</span> {gt('back', L)}</a>
+<button type="button" class="g-sound" id="g-sound" aria-pressed="false" aria-label="{gt('sound', L)}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="on" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="off" d="M16.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+<h1 class="display g-h1">{name}</h1>
+<div class="g-stage g-{gid}" id="g-stage" data-game="{gid}" data-order-url="{url('order', L)}" data-url="{SITE}{url('game-' + gid, L)}">
+<div class="g-loading" id="g-loading"><span class="g-spin" aria-hidden="true"></span>{gt('loading', L)}</div>
+<noscript><p class="g-nojs">{gt('nojs', L)}</p></noscript>
+</div>
+<p class="g-help">{gl(g, 'help', L)}</p>
+<div class="g-more"><p class="kicker">{gt('more', L)}</p><div class="g-others">{others}</div></div>
+</div>
+</main>
+"""
+    return out + page_end(L)
+
+BUILDERS = {"home": p_home, "menu": p_menu, "order": p_order, "locations": p_locations, "about": p_about, "privacy": p_privacy, "survey": p_survey, "staff": p_staff,
+            "games": p_games, "game-xo": lambda L: p_game(L, "xo"), "game-catch": lambda L: p_game(L, "catch"), "game-run": lambda L: p_game(L, "run")}
 
 def main():
     written = []
-    pages = [p for p in PAGES if p not in ("survey", "staff") or SURVEY_ON]
+    pages = [p for p in PAGES if (p not in ("survey", "staff") or SURVEY_ON) and (p not in GAME_PAGES or GAMES_ON)]
     if not SURVEY_ON:  # never leave a survey page online without a working endpoint
         for d in (ROOT / "survey", ROOT / "en" / "survey", ROOT / "staff", ROOT / "en" / "staff"):
             if (d / "index.html").exists():
                 (d / "index.html").unlink(); d.rmdir()
+    if not GAMES_ON:
+        import shutil
+        for d in (ROOT / "games", ROOT / "en" / "games"):
+            if d.exists():
+                shutil.rmtree(d)
     for L in ("ar", "en"):
         for p in pages:
             rel = url(p, L).lstrip("/") + "index.html"
