@@ -9,7 +9,7 @@ Last updated: 7 Dec 2026, branch `final-phase1`.
 ## Phase 1: Website visual refinement: **Completed, awaiting approval**
 | Item | Status | Notes |
 |---|---|---|
-| Brand palette unified (primary red, secondary cream, accent black, white cards) | Completed | Values from original brand rules (#E5302A, #FDEEE3, #111111, #FFFFFF); #D2261F/#B51F19 are accessible shades of the same red. Golden (mascot) not added: no verified code |
+| Brand palette unified (primary red, secondary cream, accent black, white cards) | Completed | Red #E5302A (accessible #D2261F/#B51F19), cream #FDEEE3, golden #F8B828 (approved 7 Dec, sampled from mascot board: confirm against official file), black #111111 text, white cards |
 | Black backgrounds removed from content sections | Completed | Delivery section now red; store tile red; About manifesto on cream. Footer stays black (accent): confirm |
 | Fonts verified in the browser | Completed | Anton, Montserrat, Cairo only; Cairo Latin files now loaded so Arabic pages never fall back; symbol glyphs replaced by SVG icons. 0 system fonts rendered |
 | Remove المفضلين section | Completed | Data kept (`featured` flag unused) |
@@ -21,7 +21,7 @@ Last updated: 7 Dec 2026, branch `final-phase1`.
 | Homepage order per brief | Completed | Arcade, Survey, Meet SNAKD hidden until their phases (`settings.sections`) |
 | Hero: اطلب سناكد / شوف المنيو | Completed | Nachos photo (not repeated in carousel). Mascot added in Phase 2 |
 | Full menu without prices | Completed | 20 items, calories/allergens where verified |
-| Locations | Already implemented | Address, hours, phone, photos **awaiting info** |
+| Locations | Completed | Address + weekly hours from Google Business Profile; phone and store photos **awaiting assets** |
 | Page-title padding on phones | Completed | Fix for Menu/Locations/About/Order |
 
 ## Phase 2: Mascot and brand personality: **Awaiting assets**
@@ -42,10 +42,10 @@ Old Netlify backend is gone; GitHub Pages cannot store data. Proposal: Google Ap
 1. Mascot (transparent PNG, ≥1200 px): main pose; welcome/wave; thumbs-up/celebrate; gamer; confused/thinking (404)
 2. Game sprites: SNAKD run cycle (4–6 frames), jump, idle, hit (side view); SNAKD popcorn box; popcorn pieces; obstacles (sauce spill, giant fries, box)
 3. Official logos: Keeta, Jahez, HungerStation (+ Ninja if active)
-4. Ninja: still active?
-5. Store address, hours, phone, photos, dine-in yes/no
-6. Snapchat / WhatsApp handles
-7. Official golden/accent colour code (if it should join the palette) and the original brand guideline file
+4. ~~Ninja~~: not needed (removed)
+5. Store phone, store photos, dine-in yes/no (address and hours done)
+6. Snapchat / WhatsApp: not available yet
+7. Official golden code to confirm #F8B828, and the original brand guideline file
 8. Missing calories/allergens: Happiness Box, SNAKD Combo, Boneless 10/15, Cheetos Loaded Fries
 
 ## Out of scope

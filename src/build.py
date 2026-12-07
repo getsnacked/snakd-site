@@ -57,6 +57,7 @@ T = {
     "all_locations": ("كل الفروع", "All locations"),
     "get_directions": ("افتح في خرائط قوقل", "Get directions"),
     "takeaway": ("استلام", "Takeaway"),
+    "hours": ("ساعات العمل", "Opening hours"),
     "dine_in": ("جلسات", "Dine-in"),
     "delivery": ("توصيل عبر التطبيقات", "Delivery via apps"),
     "follow_kicker": ("تابعنا", "Follow us"),
@@ -162,8 +163,8 @@ def head(page, L, title, desc):
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="{SITE}/og-image.jpg">
 <link rel="preload" href="/assets/{'cairo-arabic-900-normal-DrpAh93K' if L == 'ar' else 'anton-latin-400-normal-CgrieXVz'}.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=2">
-<script src="/assets/site.js?v=2" defer></script>
+<link rel="stylesheet" href="/assets/site.css?v=3">
+<script src="/assets/site.js?v=3" defer></script>
 {jsonld(page, L)}
 </head>
 <body>
@@ -183,7 +184,9 @@ def jsonld(page, L):
         "sameAs": [s["url"] for s in SOCIAL],
     }
     if st["address"]["en"]:
-        data["address"]["streetAddress"] = st["address"]["en"]
+        data["address"].update({"streetAddress": "Shuhada Badr, Al Muruj", "postalCode": "12283"})
+    if st.get("hours_table"):
+        data["openingHoursSpecification"] = [{"@type": "OpeningHoursSpecification", "dayOfWeek": h["schema"]["d"], "opens": h["schema"]["o"], "closes": h["schema"]["c"]} for h in st["hours_table"]]
     if st["phone"]:
         data["telephone"] = st["phone"]
     if page == "menu":
@@ -305,6 +308,8 @@ def product_dialog(L):
 </dialog>
 """
 
+CLK = '<svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>'
+
 def store_card(st, L, heading="h3"):
     name = loc(st["name"], L)
     photo = f'<img src="{E(st["photo"])}" alt="{E(name)}" loading="lazy">' if st["photo"] else '<span class="big latin">SNAKD<br><span>RIYADH</span></span>'
@@ -313,10 +318,9 @@ def store_card(st, L, heading="h3"):
         lines.append(f'<li><span class="ic"><svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="M12 22s7-6.4 7-12a7 7 0 10-14 0c0 5.6 7 12 7 12z" fill="currentColor"/><circle cx="12" cy="10" r="2.6" fill="#fff"/></svg></span><span>{E(loc(st["address"], L))}</span></li>')
     else:
         lines.append(f'<li><span class="ic"><svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="M12 22s7-6.4 7-12a7 7 0 10-14 0c0 5.6 7 12 7 12z" fill="currentColor"/><circle cx="12" cy="10" r="2.6" fill="#fff"/></svg></span><span>{E(loc(st["city"], L))}</span></li>')
-    if loc(st["hours"], L):
-        lines.append(f'<li><span class="ic"><svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><span>{E(loc(st["hours"], L))}</span></li>')
-    if st["phone"]:
-        lines.append(f'<li><span class="ic"><svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="M6.6 3h3l1.6 4.4-2.1 1.4a11 11 0 005.1 5.1l1.4-2.1L20 13.4v3A2.6 2.6 0 0117.4 19 14.4 14.4 0 013 4.6 2.6 2.6 0 016.6 3z" fill="currentColor"/></svg></span><a class="num" href="tel:{E(st["phone"])}">{E(st["phone"])}</a></li>')
+    if st.get("hours_table"):
+        rows = "".join(f'<tr><th scope="row">{E(loc(h["days"], L))}</th><td{' class="num"' if L == "en" else ""}>{E(loc(h["time"], L))}</td></tr>' for h in st["hours_table"])
+        lines.append(f'<li><span class="ic">{CLK}</span><table class="hours"><caption class="sr">{t("hours", L)}</caption>{rows}</table></li>')
     chips = [t("takeaway", L)] if st["services"].get("takeaway") else []
     if st["services"].get("dine_in"):
         chips.append(t("dine_in", L))

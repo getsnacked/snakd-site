@@ -9,6 +9,7 @@
 - Copy: اطلب الآن / اطلب سناكد / شوف المنيو / تعالنا! / خلك قريب; nav label "About".
 - Hero photo changed to Nachos Your Way; marquee strip and About teaser removed from the homepage.
 - Fixed phone padding on page titles (also on live site).
+- Owner input (7 Dec, 17:08): Ninja removed (kept in data, `active: false`); store = SNAKD Al Muruj, Shuhada Badr, Al Muruj, Riyadh 12283, hours Sun–Mon 3 PM–2 AM, Tue–Wed 1 PM–3 AM, Thu–Sat 1 PM–4 AM (from SNAKD's Google Business Profile), shown on Home/Locations and in structured data; golden accent #F8B828 added (sampled from the approved mascot board) for badges, hero underline and footer headings only.
 - Files: `src/build.py`, `src/content.json`, `assets/site.css`, `assets/site.js`, generated pages, `img/hero-nachos-*.webp`, docs. Rollback: revert the merge.
 
 ## 2026-12-07: Phase 1 core brand website (branch `phase1-brand-site`, not live)

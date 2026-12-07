@@ -9,10 +9,11 @@
 @font-face{font-family:Montserrat;font-weight:500;font-display:swap;src:url(/assets/montserrat-latin-500-normal-CN3hDfLq.woff2) format("woff2")}
 @font-face{font-family:Montserrat;font-weight:700;font-display:swap;src:url(/assets/montserrat-latin-700-normal-Dkxlx_w4.woff2) format("woff2")}
 
-/* Brand palette (from SNAKD brand rules): primary red, secondary cream, accent black; white for cards.
+/* Brand palette: primary red, secondary cream, accent golden (mascot, approved 7 Dec 2026), black for text; white for cards.
+   Golden is used only as a fill behind black text, as decoration, or as text on black (never as text on cream/red).
    --red is the logo/brand red; --red-ink is the same red slightly deepened so white text and small text pass WCAG AA. */
 :root{
-  --red:#E5302A;--red-ink:#D2261F;--red-dark:#B51F19;--black:#111111;--ink:#1d1d1d;--cream:#FDEEE3;--cream-deep:#F9DED3;--white:#fff;
+  --red:#E5302A;--red-ink:#D2261F;--gold:#F8B828;--red-dark:#B51F19;--black:#111111;--ink:#1d1d1d;--cream:#FDEEE3;--cream-deep:#F9DED3;--white:#fff;
   --soft:rgba(17,17,17,.68);--line:rgba(17,17,17,.12);--line-dark:rgba(255,255,255,.14);
   --display:Anton,Impact,"Arial Narrow",sans-serif;
   --body:Montserrat,Cairo,system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -291,8 +292,8 @@ html[lang=ar] .page-head h1{font-size:clamp(40px,6.5vw,72px)}
 .partners-sec .sec-head{margin-bottom:24px}
 .partners-sec h2{font-size:clamp(36px,5.4vw,64px)}
 html[lang=ar] .partners-sec h2{font-size:clamp(30px,4.4vw,48px)}
-.ptiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-@media (max-width:900px){.ptiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ptiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+@media (max-width:600px){.ptiles .ptile{min-height:84px;flex-direction:row;justify-content:space-between;padding:16px 20px}}
 .ptile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:128px;padding:18px 12px;background:var(--white);color:var(--black);border-radius:var(--r);text-decoration:none;transition:transform .15s}
 .ptile:hover{transform:translateY(-3px)}
 .ptile:active{transform:scale(.98)}
@@ -343,3 +344,16 @@ html[lang=ar] .slide h3{font-size:clamp(32px,4vw,52px)}
 .soc .go .ico{width:20px;height:20px}
 .store li .ic .ico{width:18px;height:18px;vertical-align:-3px}
 .soft .kicker{color:var(--red-dark)}
+
+/* golden accent */
+.tag{background:var(--gold);color:var(--black)}
+.tag.new{background:var(--red-ink);color:var(--white)}
+.tag.signature{background:var(--gold);color:var(--black)}
+.hero h1:after{content:"";display:block;width:88px;height:10px;border-radius:999px;background:var(--gold);margin-top:18px}
+.ftr h2{color:var(--gold)}
+.ftr .bottom a:hover,.ftr a:hover{color:var(--gold)}
+.ptile:hover{box-shadow:inset 0 -6px 0 var(--gold)}
+.store .ph .big span{color:var(--black)}
+.hours{border-collapse:collapse;font-size:15px}
+.hours th{font-weight:700;text-align:start;padding:2px 0;padding-inline-end:14px}
+.hours td{color:var(--soft);padding:2px 0}
