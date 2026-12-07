@@ -30,6 +30,6 @@ script.google.com → New project → paste `Code.gs` (set `SPREADSHEET_ID`) →
 ## Reading results
 *Survey Dashboard* updates by itself: total responses, satisfaction (Excellent + Very good) for food, value and experience, average scores, NPS (9–10 minus 0–6, "N/A" excluded), requested improvements, channels, and the last 12 weeks and months. **File → Download → CSV** on *Survey Responses* gives the raw export.
 
-## Open items
-- Remove the test row `TEST-CLAUDE-SETUP-0001` (awaiting owner OK).
-- Template sheet in snackedorders@gmail.com (16aM85Hi5aaxmUm5u8mswbxAMBKdljItn647gTJU9Fl8) is no longer used; delete only with owner OK.
+## Housekeeping done (7 Dec 2026, owner approved)
+- Test row `TEST-CLAUDE-SETUP-0001` removed; dashboard back to 0, formulas intact.
+- Old template in snackedorders@gmail.com moved to Drive trash (restorable for 30 days).
