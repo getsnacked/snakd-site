@@ -1,176 +1,703 @@
 {
   "_readme": "All website content lives here. Edit, then run: python3 src/build.py. Never put a value here that SNAKD has not approved.",
-
   "settings": {
     "site_url": "https://getsnacked.app",
-    "show_prices": true,
+    "show_prices": false,
+    "_showcase": "Exactly five meals for the homepage carousel, in order. Use item ids.",
+    "showcase": [
+      "snakd-combo",
+      "better-together",
+      "mine",
+      "refresh-snak",
+      "boneless-10"
+    ],
+    "_sections": "Homepage sections. survey also needs survey_endpoint; arcade and meet wait for mascot assets.",
+    "sections": {
+      "arcade": false,
+      "survey": true,
+      "meet": false
+    },
     "year": 2026,
-    "email": "Snackedorders@gmail.com"
+    "email": "Snackedorders@gmail.com",
+    "survey_endpoint": "https://script.google.com/macros/s/AKfycbzu-zP_PkhOHcX48UkNMUp4yqx5Vk3pFokIboHyrVmivhhO89cod-R5qsd4rdn9KJ1B/exec",
+    "_survey_endpoint": "Paste the Google Apps Script Web app URL here (Deploy → Web app). Empty = survey hidden on the live site."
   },
-
   "partners": [
-    { "id": "keeta", "active": true, "name": { "ar": "كيتا", "en": "Keeta" }, "url": "https://url.mykeeta.com/VQbBLcVz", "logo": "" },
-    { "id": "jahez", "active": true, "name": { "ar": "جاهز", "en": "Jahez" }, "url": "https://jahez.go.link/e6byz", "logo": "" },
-    { "id": "hungerstation", "active": true, "name": { "ar": "هنقرستيشن", "en": "HungerStation" }, "url": "https://hungerstation.go.link/?c=SA&s=c&v=108821&so=mls&adj_t=1sdhhuza_1spi9ypp&adj_og_title=SNAKD&adj_og_image=https://hungerstation.dhmedia.io/image/hungerstation/restaurant/logo/f6f8aeb41ff4f3fb16549b38db1839f2.jpeg", "logo": "" },
-    { "id": "ninja", "active": true, "_confirm": "Owner listed Ninja on 7 Dec but did not resend its link. Confirm.", "name": { "ar": "نينجا", "en": "Ninja" }, "url": "https://ninja.go.link/restaurants?restaurantId=27197", "logo": "" }
+    {
+      "id": "keeta",
+      "active": true,
+      "name": {
+        "ar": "كيتا",
+        "en": "Keeta"
+      },
+      "url": "https://url.mykeeta.com/VQbBLcVz",
+      "logo": ""
+    },
+    {
+      "id": "jahez",
+      "active": true,
+      "name": {
+        "ar": "جاهز",
+        "en": "Jahez"
+      },
+      "url": "https://jahez.go.link/e6byz",
+      "logo": ""
+    },
+    {
+      "id": "hungerstation",
+      "active": true,
+      "name": {
+        "ar": "هنقرستيشن",
+        "en": "HungerStation"
+      },
+      "url": "https://hungerstation.go.link/?c=SA&s=c&v=108821&so=mls&adj_t=1sdhhuza_1spi9ypp&adj_og_title=SNAKD&adj_og_image=https://hungerstation.dhmedia.io/image/hungerstation/restaurant/logo/f6f8aeb41ff4f3fb16549b38db1839f2.jpeg",
+      "logo": ""
+    },
+    {
+      "id": "ninja",
+      "active": false,
+      "_note": "Owner, 7 Dec 2026: Ninja not needed. Kept for history.",
+      "name": {
+        "ar": "نينجا",
+        "en": "Ninja"
+      },
+      "url": "https://ninja.go.link/restaurants?restaurantId=27197",
+      "logo": ""
+    }
   ],
-
   "social": [
-    { "id": "instagram", "active": true, "name": "Instagram", "handle": "@snackedksa", "url": "https://www.instagram.com/snackedksa/" },
-    { "id": "tiktok", "active": true, "name": "TikTok", "handle": "@snacked.sa", "url": "https://www.tiktok.com/@snacked.sa" },
-    { "id": "snapchat", "active": false, "name": "Snapchat", "handle": "", "url": "" }
+    {
+      "id": "instagram",
+      "active": true,
+      "name": "Instagram",
+      "handle": "@snackedksa",
+      "url": "https://www.instagram.com/snackedksa/"
+    },
+    {
+      "id": "tiktok",
+      "active": true,
+      "name": "TikTok",
+      "handle": "@snacked.sa",
+      "url": "https://www.tiktok.com/@snacked.sa"
+    },
+    {
+      "id": "snapchat",
+      "active": false,
+      "name": "Snapchat",
+      "handle": "",
+      "url": ""
+    }
   ],
-
   "stores": [
     {
       "id": "riyadh-window",
-      "name": { "ar": "شباك سناكد، الرياض", "en": "SNAKD Window, Riyadh" },
-      "city": { "ar": "الرياض", "en": "Riyadh" },
-      "address": { "ar": "", "en": "" },
-      "hours": { "ar": "", "en": "" },
+      "name": {
+        "ar": "سناكد، المروج",
+        "en": "SNAKD Al Muruj"
+      },
+      "city": {
+        "ar": "الرياض",
+        "en": "Riyadh"
+      },
+      "address": {
+        "ar": "شهداء بدر، حي المروج، الرياض 12283",
+        "en": "Shuhada Badr, Al Muruj, Riyadh 12283"
+      },
+      "hours": {
+        "ar": "",
+        "en": ""
+      },
       "phone": "",
       "photo": "",
-      "services": { "takeaway": true, "dine_in": null },
-      "maps_url": "https://share.google/ZnQVzWNjF5D3RZODC"
+      "services": {
+        "takeaway": true,
+        "dine_in": null
+      },
+      "maps_url": "https://share.google/t6mZcoy28GyDAvF4l",
+      "hours_table": [
+        {
+          "days": {
+            "ar": "الأحد والإثنين",
+            "en": "Sunday & Monday"
+          },
+          "time": {
+            "ar": "3 م – 2 ص",
+            "en": "3 PM – 2 AM"
+          },
+          "schema": {
+            "d": [
+              "Sunday",
+              "Monday"
+            ],
+            "o": "15:00",
+            "c": "02:00"
+          }
+        },
+        {
+          "days": {
+            "ar": "الثلاثاء والأربعاء",
+            "en": "Tuesday & Wednesday"
+          },
+          "time": {
+            "ar": "1 م – 3 ص",
+            "en": "1 PM – 3 AM"
+          },
+          "schema": {
+            "d": [
+              "Tuesday",
+              "Wednesday"
+            ],
+            "o": "13:00",
+            "c": "03:00"
+          }
+        },
+        {
+          "days": {
+            "ar": "الخميس، الجمعة والسبت",
+            "en": "Thursday – Saturday"
+          },
+          "time": {
+            "ar": "1 م – 4 ص",
+            "en": "1 PM – 4 AM"
+          },
+          "schema": {
+            "d": [
+              "Thursday",
+              "Friday",
+              "Saturday"
+            ],
+            "o": "13:00",
+            "c": "04:00"
+          }
+        }
+      ],
+      "_source": "Google Business Profile (owner link, 7 Dec 2026)"
     }
   ],
-
   "categories": [
-    { "id": "combos", "name": { "ar": "الكومبو", "en": "Combos" } },
-    { "id": "popcorn", "name": { "ar": "فشار", "en": "Popcorn" } },
-    { "id": "nachos", "name": { "ar": "ناتشوز", "en": "Nachos" } },
-    { "id": "chicken", "name": { "ar": "بونلس", "en": "Boneless" } },
-    { "id": "sides", "name": { "ar": "جانبي", "en": "Sides" } },
-    { "id": "drinks", "name": { "ar": "مشروبات", "en": "Drinks" } }
+    {
+      "id": "combos",
+      "name": {
+        "ar": "الكومبو",
+        "en": "Combos"
+      }
+    },
+    {
+      "id": "popcorn",
+      "name": {
+        "ar": "فشار",
+        "en": "Popcorn"
+      }
+    },
+    {
+      "id": "nachos",
+      "name": {
+        "ar": "ناتشوز",
+        "en": "Nachos"
+      }
+    },
+    {
+      "id": "chicken",
+      "name": {
+        "ar": "بونلس",
+        "en": "Boneless"
+      }
+    },
+    {
+      "id": "sides",
+      "name": {
+        "ar": "جانبي",
+        "en": "Sides"
+      }
+    },
+    {
+      "id": "drinks",
+      "name": {
+        "ar": "مشروبات",
+        "en": "Drinks"
+      }
+    }
   ],
-
   "_tags": "new | bestseller | signature. bestseller only where order data supports it (Oct 2026 performance report, Nov 2026 costing notes).",
-
   "items": [
-    { "id": "happiness-box", "cat": "combos", "price": 149, "tags": ["new"], "featured": true, "photo": "",
-      "name": { "ar": "هابينس بوكس", "en": "Happiness Box" },
-      "desc": { "ar": "6 بونلس بصوص واحد (بافلو أو باربكيو)، أصابع موزاريلا وحلقات بصل مع رانش، فشارين، ناتشوز يور واي وسلاشين بينك ليمونيد. للشلة كاملة.", "en": "6 boneless in one sauce (Buffalo or BBQ), mozzarella sticks and onion rings with ranch, two popcorns, Nachos Your Way and two Pink Lemonade Slushes. Made for the whole crew." },
-      "kcal": null, "allergens": null },
-
-    { "id": "snakd-combo", "cat": "combos", "price": 119, "tags": ["signature"], "featured": true, "photo": "snakd-combo",
-      "name": { "ar": "سناكد كومبو", "en": "SNAKD Combo" },
-      "desc": { "ar": "فشارين، ناتشوز، 4 أصابع موزاريلا و6 بونلس بالباربكيو.", "en": "Two popcorns, nachos, 4 mozzarella sticks and 6 boneless in BBQ." },
-      "kcal": null, "allergens": null },
-
-    { "id": "better-together", "cat": "combos", "price": 75, "tags": [], "featured": false, "photo": "better-together", "_confirm": "Contents marked 'to confirm' in the Nov costing.",
-      "name": { "ar": "مع بعض أحلى", "en": "Better Together" },
-      "desc": { "ar": "فشارين وسط + ناتشوز، مع اختيارك للنكهات والصوصات.", "en": "Two medium popcorns and one nachos, with your choice of flavours and dips." },
-      "kcal": 1150, "allergens": { "ar": "تختلف حسب النكهة المختارة", "en": "Varies by selected flavour" } },
-
-    { "id": "mine", "cat": "combos", "price": 49, "tags": ["bestseller"], "featured": true, "photo": "mine-combo",
-      "name": { "ar": "حقي أنا", "en": "Mine" },
-      "desc": { "ar": "فشار وسط + ناتشوز، بالنكهة والصوصات اللي تحبها.", "en": "A medium popcorn and one nachos, in the flavour and dips you love." },
-      "kcal": 900, "allergens": { "ar": "تختلف حسب النكهة المختارة", "en": "Varies by selected flavour" } },
-
-    { "id": "refresh-snak", "cat": "combos", "price": 36, "tags": [], "featured": false, "photo": "refresh-snak",
-      "name": { "ar": "ريفريش آند سناك", "en": "Refresh & SNAK" },
-      "desc": { "ar": "فشار + بينك ليمونيد سلاش.", "en": "Popcorn and a Pink Lemonade Slush." },
-      "kcal": 500, "allergens": { "ar": "تختلف حسب النكهة المختارة", "en": "Varies by selected flavour" } },
-
-    { "id": "caramel-popcorn", "cat": "popcorn", "price": 22, "tags": [], "featured": true, "photo": "caramel-popcorn",
-      "name": { "ar": "فشار كراميل", "en": "Caramel Popcorn" },
-      "desc": { "ar": "فشار طازج بالكراميل.", "en": "Fresh caramel popcorn." },
-      "kcal": 380, "allergens": { "ar": "حليب/ألبان", "en": "Milk/Dairy" } },
-
-    { "id": "salt-popcorn", "cat": "popcorn", "price": 22, "tags": [], "featured": false, "photo": "salt-popcorn",
-      "name": { "ar": "فشار ملح", "en": "Salt Popcorn" },
-      "desc": { "ar": "فشار طازج بالملح.", "en": "Fresh salted popcorn." },
-      "kcal": 250, "allergens": { "ar": "لا توجد مسببات حساسية رئيسية معروفة", "en": "No major allergens identified" } },
-
-    { "id": "cheese-popcorn", "cat": "popcorn", "price": 22, "tags": [], "featured": false, "photo": "cheese-popcorn",
-      "name": { "ar": "فشار جبنة", "en": "Cheese Popcorn" },
-      "desc": { "ar": "فشار طازج بنكهة الجبنة.", "en": "Fresh popcorn with cheese flavour." },
-      "kcal": 300, "allergens": { "ar": "حليب/ألبان، صويا، قمح", "en": "Milk/Dairy, Soy, Wheat" } },
-
-    { "id": "pizza-popcorn", "cat": "popcorn", "price": 22, "tags": [], "featured": false, "photo": "",
-      "name": { "ar": "فشار بيتزا", "en": "Pizza Popcorn" },
-      "desc": { "ar": "فشار طازج بنكهة البيتزا.", "en": "Fresh popcorn with pizza flavour." },
-      "kcal": 300, "allergens": { "ar": "حليب/ألبان، صويا، قمح", "en": "Milk/Dairy, Soy, Wheat" } },
-
-    { "id": "salt-caramel-popcorn", "cat": "popcorn", "price": 22, "tags": [], "featured": false, "photo": "",
-      "name": { "ar": "فشار ملح وكراميل", "en": "Salt & Caramel Popcorn" },
-      "desc": { "ar": "ملح وكراميل ممزوجين في نفس العلبة.", "en": "Salted and caramel popcorn, mixed in one bucket." },
-      "kcal": 500, "allergens": { "ar": "حليب/ألبان", "en": "Milk/Dairy" } },
-
-    { "id": "mix-popcorn", "cat": "popcorn", "price": 22, "tags": [], "featured": false, "photo": "mix-popcorn",
-      "name": { "ar": "فشار مكس", "en": "Mix Popcorn" },
-      "desc": { "ar": "اختار لين 3 نكهات في علبة وحدة.", "en": "Mix up to three flavours in one bucket." },
-      "kcal": 300, "allergens": { "ar": "تختلف حسب النكهات المختارة", "en": "Varies by selected flavours" } },
-
-    { "id": "nachos", "cat": "nachos", "price": 36, "tags": ["bestseller"], "featured": true, "photo": "nachos",
-      "name": { "ar": "ناتشوز يور واي", "en": "Nachos Your Way" },
-      "desc": { "ar": "ناتشوز مقرمشة مع صوص الجبن، السالسا، أو الاثنين.", "en": "Crispy nachos with cheese sauce, salsa, or both." },
-      "kcal": 650, "allergens": { "ar": "حليب/ألبان (مع الجبن)؛ قد يحتوي على جلوتين/قمح، صويا", "en": "Milk/Dairy (with cheese); may contain Gluten/Wheat, Soy" } },
-
-    { "id": "boneless-6", "cat": "chicken", "price": 29, "tags": [], "featured": false, "photo": "boneless-6",
-      "name": { "ar": "بونلس 6 قطع", "en": "Boneless Wings, 6 pcs" },
-      "desc": { "ar": "قطع دجاج بدون عظم، بافلو أو باربكيو.", "en": "Boneless chicken, Buffalo or BBQ." },
-      "kcal": 450, "allergens": { "ar": "جلوتين، قمح، بيض، صويا؛ الصوص: صويا، قد يحتوي على خردل", "en": "Gluten, Wheat, Egg, Soy; sauce: Soy, may contain Mustard" } },
-
-    { "id": "boneless-10", "cat": "chicken", "price": 46, "tags": ["bestseller"], "featured": true, "photo": "boneless-10",
-      "name": { "ar": "بونلس 10 قطع", "en": "Boneless Wings, 10 pcs" },
-      "desc": { "ar": "قطع دجاج بدون عظم، بافلو أو باربكيو.", "en": "Boneless chicken, Buffalo or BBQ." },
-      "kcal": null, "allergens": { "ar": "جلوتين، قمح، بيض، صويا؛ الصوص: صويا، قد يحتوي على خردل", "en": "Gluten, Wheat, Egg, Soy; sauce: Soy, may contain Mustard" } },
-
-    { "id": "boneless-15", "cat": "chicken", "price": 59, "tags": [], "featured": false, "photo": "boneless-10",
-      "name": { "ar": "بونلس 15 قطعة", "en": "Boneless Wings, 15 pcs" },
-      "desc": { "ar": "قطع دجاج بدون عظم، بافلو أو باربكيو.", "en": "Boneless chicken, Buffalo or BBQ." },
-      "kcal": null, "allergens": { "ar": "جلوتين، قمح، بيض، صويا؛ الصوص: صويا، قد يحتوي على خردل", "en": "Gluten, Wheat, Egg, Soy; sauce: Soy, may contain Mustard" } },
-
-    { "id": "cheetos-loaded-fries", "cat": "sides", "price": 24, "tags": [], "featured": true, "photo": "cheetos-loaded-fries",
-      "name": { "ar": "بطاطس محمّلة بالشيتوس", "en": "Cheetos Loaded Fries" },
-      "desc": { "ar": "بطاطس مقرمشة، صوص جبن وشيتوس مطحون.", "en": "Crispy fries, cheese sauce and crushed Cheetos." },
-      "kcal": null, "allergens": null },
-
-    { "id": "mozzarella-sticks", "cat": "sides", "price": 22, "tags": ["bestseller"], "featured": false, "photo": "mozzarella-sticks",
-      "name": { "ar": "أصابع موزاريلا", "en": "Mozzarella Sticks" },
-      "desc": { "ar": "مقرمشة من برا وجبنة ذايبة من جوا.", "en": "Crispy outside, soft and cheesy inside." },
-      "kcal": 470, "allergens": { "ar": "جلوتين، قمح، بيض، صويا، حليب/ألبان", "en": "Gluten, Wheat, Egg, Soy, Milk/Dairy" } },
-
-    { "id": "onion-rings", "cat": "sides", "price": 19, "tags": [], "featured": false, "photo": "onion-rings",
-      "name": { "ar": "حلقات بصل", "en": "Onion Rings" },
-      "desc": { "ar": "حلقات بصل ذهبية ومقرمشة.", "en": "Crispy golden onion rings." },
-      "kcal": 430, "allergens": { "ar": "جلوتين، قمح، بيض، صويا، حليب/ألبان", "en": "Gluten, Wheat, Egg, Soy, Milk/Dairy" } },
-
-    { "id": "zingy-fries", "cat": "sides", "price": 16, "tags": [], "featured": false, "photo": "zingy-fries",
-      "name": { "ar": "بطاطس زينجي", "en": "Zingy Fries" },
-      "desc": { "ar": "بطاطس متبّلة ومقرمشة.", "en": "Crispy seasoned fries." },
-      "kcal": 380, "allergens": { "ar": "صويا؛ قد يحتوي على جلوتين (قلاية مشتركة)", "en": "Soy; may contain Gluten (shared fryer)" } },
-
-    { "id": "pink-lemonade-slush", "cat": "drinks", "price": 22, "tags": [], "featured": true, "photo": "pink-lemonade-slush",
-      "name": { "ar": "بينك ليمونيد سلاش", "en": "Pink Lemonade Slush" },
-      "desc": { "ar": "سلاش ليمونادة وردية، بارد ومنعش.", "en": "Ice-cold, refreshing pink lemonade slush." },
-      "kcal": 200, "allergens": { "ar": "لا توجد مسببات حساسية رئيسية معروفة", "en": "No major allergens identified" } }
+    {
+      "id": "happiness-box",
+      "cat": "combos",
+      "price": 149,
+      "tags": [
+        "new"
+      ],
+      "featured": true,
+      "photo": "",
+      "name": {
+        "ar": "هابينس بوكس",
+        "en": "Happiness Box"
+      },
+      "desc": {
+        "ar": "6 بونلس بصوص واحد (بافلو أو باربكيو)، أصابع موزاريلا وحلقات بصل مع رانش، فشارين، ناتشوز يور واي وسلاشين بينك ليمونيد. للشلة كاملة.",
+        "en": "6 boneless in one sauce (Buffalo or BBQ), mozzarella sticks and onion rings with ranch, two popcorns, Nachos Your Way and two Pink Lemonade Slushes. Made for the whole crew."
+      },
+      "kcal": null,
+      "allergens": null
+    },
+    {
+      "id": "snakd-combo",
+      "cat": "combos",
+      "price": 119,
+      "tags": [
+        "signature"
+      ],
+      "featured": true,
+      "photo": "snakd-combo",
+      "name": {
+        "ar": "سناكد كومبو",
+        "en": "SNAKD Combo"
+      },
+      "desc": {
+        "ar": "فشارين، ناتشوز، 4 أصابع موزاريلا و6 بونلس بالباربكيو.",
+        "en": "Two popcorns, nachos, 4 mozzarella sticks and 6 boneless in BBQ."
+      },
+      "kcal": null,
+      "allergens": null
+    },
+    {
+      "id": "better-together",
+      "cat": "combos",
+      "price": 75,
+      "tags": [],
+      "featured": false,
+      "photo": "better-together",
+      "_confirm": "Contents marked 'to confirm' in the Nov costing.",
+      "name": {
+        "ar": "مع بعض أحلى",
+        "en": "Better Together"
+      },
+      "desc": {
+        "ar": "فشارين وسط + ناتشوز، مع اختيارك للنكهات والصوصات.",
+        "en": "Two medium popcorns and one nachos, with your choice of flavours and dips."
+      },
+      "kcal": 1150,
+      "allergens": {
+        "ar": "تختلف حسب النكهة المختارة",
+        "en": "Varies by selected flavour"
+      }
+    },
+    {
+      "id": "mine",
+      "cat": "combos",
+      "price": 49,
+      "tags": [
+        "bestseller"
+      ],
+      "featured": true,
+      "photo": "mine-combo",
+      "name": {
+        "ar": "حقي أنا",
+        "en": "Mine"
+      },
+      "desc": {
+        "ar": "فشار وسط + ناتشوز، بالنكهة والصوصات اللي تحبها.",
+        "en": "A medium popcorn and one nachos, in the flavour and dips you love."
+      },
+      "kcal": 900,
+      "allergens": {
+        "ar": "تختلف حسب النكهة المختارة",
+        "en": "Varies by selected flavour"
+      }
+    },
+    {
+      "id": "refresh-snak",
+      "cat": "combos",
+      "price": 36,
+      "tags": [],
+      "featured": false,
+      "photo": "refresh-snak",
+      "name": {
+        "ar": "ريفريش آند سناك",
+        "en": "Refresh & SNAK"
+      },
+      "desc": {
+        "ar": "فشار + بينك ليمونيد سلاش.",
+        "en": "Popcorn and a Pink Lemonade Slush."
+      },
+      "kcal": 500,
+      "allergens": {
+        "ar": "تختلف حسب النكهة المختارة",
+        "en": "Varies by selected flavour"
+      }
+    },
+    {
+      "id": "caramel-popcorn",
+      "cat": "popcorn",
+      "price": 22,
+      "tags": [],
+      "featured": true,
+      "photo": "caramel-popcorn",
+      "name": {
+        "ar": "فشار كراميل",
+        "en": "Caramel Popcorn"
+      },
+      "desc": {
+        "ar": "فشار طازج بالكراميل.",
+        "en": "Fresh caramel popcorn."
+      },
+      "kcal": 380,
+      "allergens": {
+        "ar": "حليب/ألبان",
+        "en": "Milk/Dairy"
+      }
+    },
+    {
+      "id": "salt-popcorn",
+      "cat": "popcorn",
+      "price": 22,
+      "tags": [],
+      "featured": false,
+      "photo": "salt-popcorn",
+      "name": {
+        "ar": "فشار ملح",
+        "en": "Salt Popcorn"
+      },
+      "desc": {
+        "ar": "فشار طازج بالملح.",
+        "en": "Fresh salted popcorn."
+      },
+      "kcal": 250,
+      "allergens": {
+        "ar": "لا توجد مسببات حساسية رئيسية معروفة",
+        "en": "No major allergens identified"
+      }
+    },
+    {
+      "id": "cheese-popcorn",
+      "cat": "popcorn",
+      "price": 22,
+      "tags": [],
+      "featured": false,
+      "photo": "cheese-popcorn",
+      "name": {
+        "ar": "فشار جبنة",
+        "en": "Cheese Popcorn"
+      },
+      "desc": {
+        "ar": "فشار طازج بنكهة الجبنة.",
+        "en": "Fresh popcorn with cheese flavour."
+      },
+      "kcal": 300,
+      "allergens": {
+        "ar": "حليب/ألبان، صويا، قمح",
+        "en": "Milk/Dairy, Soy, Wheat"
+      }
+    },
+    {
+      "id": "pizza-popcorn",
+      "cat": "popcorn",
+      "price": 22,
+      "tags": [],
+      "featured": false,
+      "photo": "",
+      "name": {
+        "ar": "فشار بيتزا",
+        "en": "Pizza Popcorn"
+      },
+      "desc": {
+        "ar": "فشار طازج بنكهة البيتزا.",
+        "en": "Fresh popcorn with pizza flavour."
+      },
+      "kcal": 300,
+      "allergens": {
+        "ar": "حليب/ألبان، صويا، قمح",
+        "en": "Milk/Dairy, Soy, Wheat"
+      }
+    },
+    {
+      "id": "salt-caramel-popcorn",
+      "cat": "popcorn",
+      "price": 22,
+      "tags": [],
+      "featured": false,
+      "photo": "",
+      "name": {
+        "ar": "فشار ملح وكراميل",
+        "en": "Salt & Caramel Popcorn"
+      },
+      "desc": {
+        "ar": "ملح وكراميل ممزوجين في نفس العلبة.",
+        "en": "Salted and caramel popcorn, mixed in one bucket."
+      },
+      "kcal": 500,
+      "allergens": {
+        "ar": "حليب/ألبان",
+        "en": "Milk/Dairy"
+      }
+    },
+    {
+      "id": "mix-popcorn",
+      "cat": "popcorn",
+      "price": 22,
+      "tags": [],
+      "featured": false,
+      "photo": "mix-popcorn",
+      "name": {
+        "ar": "فشار مكس",
+        "en": "Mix Popcorn"
+      },
+      "desc": {
+        "ar": "اختار لين 3 نكهات في علبة وحدة.",
+        "en": "Mix up to three flavours in one bucket."
+      },
+      "kcal": 300,
+      "allergens": {
+        "ar": "تختلف حسب النكهات المختارة",
+        "en": "Varies by selected flavours"
+      }
+    },
+    {
+      "id": "nachos",
+      "cat": "nachos",
+      "price": 36,
+      "tags": [
+        "bestseller"
+      ],
+      "featured": true,
+      "photo": "nachos",
+      "name": {
+        "ar": "ناتشوز يور واي",
+        "en": "Nachos Your Way"
+      },
+      "desc": {
+        "ar": "ناتشوز مقرمشة مع صوص الجبن، السالسا، أو الاثنين.",
+        "en": "Crispy nachos with cheese sauce, salsa, or both."
+      },
+      "kcal": 650,
+      "allergens": {
+        "ar": "حليب/ألبان (مع الجبن)؛ قد يحتوي على جلوتين/قمح، صويا",
+        "en": "Milk/Dairy (with cheese); may contain Gluten/Wheat, Soy"
+      }
+    },
+    {
+      "id": "boneless-6",
+      "cat": "chicken",
+      "price": 29,
+      "tags": [],
+      "featured": false,
+      "photo": "boneless-6",
+      "name": {
+        "ar": "بونلس 6 قطع",
+        "en": "Boneless Wings, 6 pcs"
+      },
+      "desc": {
+        "ar": "قطع دجاج بدون عظم، بافلو أو باربكيو.",
+        "en": "Boneless chicken, Buffalo or BBQ."
+      },
+      "kcal": 450,
+      "allergens": {
+        "ar": "جلوتين، قمح، بيض، صويا؛ الصوص: صويا، قد يحتوي على خردل",
+        "en": "Gluten, Wheat, Egg, Soy; sauce: Soy, may contain Mustard"
+      }
+    },
+    {
+      "id": "boneless-10",
+      "cat": "chicken",
+      "price": 46,
+      "tags": [
+        "bestseller"
+      ],
+      "featured": true,
+      "photo": "boneless-10",
+      "name": {
+        "ar": "بونلس 10 قطع",
+        "en": "Boneless Wings, 10 pcs"
+      },
+      "desc": {
+        "ar": "قطع دجاج بدون عظم، بافلو أو باربكيو.",
+        "en": "Boneless chicken, Buffalo or BBQ."
+      },
+      "kcal": null,
+      "allergens": {
+        "ar": "جلوتين، قمح، بيض، صويا؛ الصوص: صويا، قد يحتوي على خردل",
+        "en": "Gluten, Wheat, Egg, Soy; sauce: Soy, may contain Mustard"
+      }
+    },
+    {
+      "id": "boneless-15",
+      "cat": "chicken",
+      "price": 59,
+      "tags": [],
+      "featured": false,
+      "photo": "boneless-10",
+      "name": {
+        "ar": "بونلس 15 قطعة",
+        "en": "Boneless Wings, 15 pcs"
+      },
+      "desc": {
+        "ar": "قطع دجاج بدون عظم، بافلو أو باربكيو.",
+        "en": "Boneless chicken, Buffalo or BBQ."
+      },
+      "kcal": null,
+      "allergens": {
+        "ar": "جلوتين، قمح، بيض، صويا؛ الصوص: صويا، قد يحتوي على خردل",
+        "en": "Gluten, Wheat, Egg, Soy; sauce: Soy, may contain Mustard"
+      }
+    },
+    {
+      "id": "cheetos-loaded-fries",
+      "cat": "sides",
+      "price": 24,
+      "tags": [],
+      "featured": true,
+      "photo": "cheetos-loaded-fries",
+      "name": {
+        "ar": "بطاطس محمّلة بالشيتوس",
+        "en": "Cheetos Loaded Fries"
+      },
+      "desc": {
+        "ar": "بطاطس مقرمشة، صوص جبن وشيتوس مطحون.",
+        "en": "Crispy fries, cheese sauce and crushed Cheetos."
+      },
+      "kcal": null,
+      "allergens": null
+    },
+    {
+      "id": "mozzarella-sticks",
+      "cat": "sides",
+      "price": 22,
+      "tags": [
+        "bestseller"
+      ],
+      "featured": false,
+      "photo": "mozzarella-sticks",
+      "name": {
+        "ar": "أصابع موزاريلا",
+        "en": "Mozzarella Sticks"
+      },
+      "desc": {
+        "ar": "مقرمشة من برا وجبنة ذايبة من جوا.",
+        "en": "Crispy outside, soft and cheesy inside."
+      },
+      "kcal": 470,
+      "allergens": {
+        "ar": "جلوتين، قمح، بيض، صويا، حليب/ألبان",
+        "en": "Gluten, Wheat, Egg, Soy, Milk/Dairy"
+      }
+    },
+    {
+      "id": "onion-rings",
+      "cat": "sides",
+      "price": 19,
+      "tags": [],
+      "featured": false,
+      "photo": "onion-rings",
+      "name": {
+        "ar": "حلقات بصل",
+        "en": "Onion Rings"
+      },
+      "desc": {
+        "ar": "حلقات بصل ذهبية ومقرمشة.",
+        "en": "Crispy golden onion rings."
+      },
+      "kcal": 430,
+      "allergens": {
+        "ar": "جلوتين، قمح، بيض، صويا، حليب/ألبان",
+        "en": "Gluten, Wheat, Egg, Soy, Milk/Dairy"
+      }
+    },
+    {
+      "id": "zingy-fries",
+      "cat": "sides",
+      "price": 16,
+      "tags": [],
+      "featured": false,
+      "photo": "zingy-fries",
+      "name": {
+        "ar": "بطاطس زينجي",
+        "en": "Zingy Fries"
+      },
+      "desc": {
+        "ar": "بطاطس متبّلة ومقرمشة.",
+        "en": "Crispy seasoned fries."
+      },
+      "kcal": 380,
+      "allergens": {
+        "ar": "صويا؛ قد يحتوي على جلوتين (قلاية مشتركة)",
+        "en": "Soy; may contain Gluten (shared fryer)"
+      }
+    },
+    {
+      "id": "pink-lemonade-slush",
+      "cat": "drinks",
+      "price": 22,
+      "tags": [],
+      "featured": true,
+      "photo": "pink-lemonade-slush",
+      "name": {
+        "ar": "بينك ليمونيد سلاش",
+        "en": "Pink Lemonade Slush"
+      },
+      "desc": {
+        "ar": "سلاش ليمونادة وردية، بارد ومنعش.",
+        "en": "Ice-cold, refreshing pink lemonade slush."
+      },
+      "kcal": 200,
+      "allergens": {
+        "ar": "لا توجد مسببات حساسية رئيسية معروفة",
+        "en": "No major allergens identified"
+      }
+    }
   ],
-
   "about": {
     "_source": "Lines printed on SNAKD popcorn packaging (approved brand copy). Arabic is a new translation: review.",
-    "kicker": { "ar": "مانيفستو سناكد", "en": "The SNAKD manifesto" },
-    "title": { "ar": "نؤمن بليالي أحلى.", "en": "We believe in better nights." },
+    "kicker": {
+      "ar": "مانيفستو سناكد",
+      "en": "The SNAKD manifesto"
+    },
+    "title": {
+      "ar": "نؤمن بليالي أحلى.",
+      "en": "We believe in better nights."
+    },
     "body": {
       "ar": "ما نسوي سناك وبس. نسوي سناك بهدف. الأوقات الحلوة، السوالف الطويلة، والنكت اللي ما يفهمها إلا الشلة، كلها تحلى مع سناك. الجوع يروح، بس الذكريات؟ هذي تستاهل نغذيها دايم.",
       "en": "We don't just do snacks. We snack with purpose. The good times, the long talks, the inside jokes, all made better with snacks. Hunger is temporary. But the memories? Those are worth feeding, endlessly."
     },
     "rules": [
-      { "ar": "دايم اختار صف السناك.", "en": "Always choose the snack side." },
-      { "ar": "أحلى الليالي تبدأ مع بعض.", "en": "The best nights begin together." },
-      { "ar": "اشتهيه. قرمشه. الفوضى حقيقية.", "en": "Crave it. Crisp it. Messy is real." },
-      { "ar": "الجوع ما يرحم. اختار سناكك صح.", "en": "Hunger haunts. Snack smart." }
+      {
+        "ar": "دايم اختار صف السناك.",
+        "en": "Always choose the snack side."
+      },
+      {
+        "ar": "أحلى الليالي تبدأ مع بعض.",
+        "en": "The best nights begin together."
+      },
+      {
+        "ar": "اشتهيه. قرمشه. الفوضى حقيقية.",
+        "en": "Crave it. Crisp it. Messy is real."
+      },
+      {
+        "ar": "الجوع ما يرحم. اختار سناكك صح.",
+        "en": "Hunger haunts. Snack smart."
+      }
     ],
     "share": {
       "ar": "أحد على هالطاولة بياكل آخر حبة. بس بصراحة، ليش تشارك شي بهالطعم؟",
       "en": "Someone at this table will eat the last one. But honestly, why share something this delicious?"
     },
     "badges": [
-      { "ar": "طبق من السعادة", "en": "A bowl of happiness" },
-      { "ar": "معتمد من القروب", "en": "Group chat approved" },
-      { "ar": "لذيذ زيادة", "en": "Too good" }
+      {
+        "ar": "طبق من السعادة",
+        "en": "A bowl of happiness"
+      },
+      {
+        "ar": "معتمد من القروب",
+        "en": "Group chat approved"
+      },
+      {
+        "ar": "لذيذ زيادة",
+        "en": "Too good"
+      }
     ],
-    "slogan": { "ar": "خلك SNAKD. اختار الوناسة.", "en": "Get SNAKD. Choose happier." }
+    "slogan": {
+      "ar": "خلك SNAKD. اختار الوناسة.",
+      "en": "Get SNAKD. Choose happier."
+    }
   }
 }

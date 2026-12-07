@@ -2,7 +2,9 @@
 
 Built on the existing SNAKD identity. Tokens live at the top of `assets/site.css`.
 
-## Colour
+## Colour (final brief: primary / secondary / accent)
+Primary = red · Secondary = cream · Accent = black (text, small details, footer) · White = cards. No other UI colours; food photos and partner logos are exempt.
+
 | Token | Value | Use |
 |---|---|---|
 | `--red` | `#E5302A` | Brand red: logo, strip banner, large type, photo tiles |
