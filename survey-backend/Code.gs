@@ -1,17 +1,19 @@
 /**
- * SNAKD survey receiver (Google Apps Script, bound to the
- * "SNAKD — Customer Experience & Feedback" spreadsheet).
+ * SNAKD survey receiver (Google Apps Script project "SNAKD Survey" owned by
+ * bader@getsnacked.app; writes to the spreadsheet in SPREADSHEET_ID).
  *
  * The website POSTs one JSON object per completed survey. This script validates
  * every field on the server, blocks spam and duplicates, and appends one row to
  * "Survey Responses". The spreadsheet itself stays private: the public can only
  * call this script, never open or edit the sheet.
  *
- * Setup (once): Extensions → Apps Script → paste this file → Run "setup" →
+ * Setup (once): script.google.com → New project → paste this file → Run "setup" →
  * Deploy → New deployment → Web app → Execute as: Me, Who has access: Anyone →
  * copy the Web app URL into the website (settings.survey_endpoint).
  */
 
+// The spreadsheet this script writes to (bader@getsnacked.app → "SNAKD — Customer Experience & Feedback").
+var SPREADSHEET_ID = '1VQ35GYXMLsyub5sPLevqwRDG9byhuer_faRSRq4q3JY';
 var SHEET = 'Survey Responses';
 var TZ = 'Asia/Riyadh';
 
@@ -24,13 +26,17 @@ var MIN_SECONDS = 4;            // faster than this is a bot
 var MAX_COMMENT = 500;
 
 function setup() {
-  var ss = SpreadsheetApp.getActive();
+  var ss = book_();
   ss.setSpreadsheetTimeZone(TZ);
   var sh = ss.getSheetByName(SHEET);
   sh.getRange('B2:B').setNumberFormat('yyyy-mm-dd');
   sh.getRange('C2:C').setNumberFormat('@');
   sh.setFrozenRows(1);
   Logger.log('Setup done. Now deploy as a Web app.');
+}
+
+function book_() {
+  return SpreadsheetApp.openById(SPREADSHEET_ID);
 }
 
 function doGet() {
@@ -63,7 +69,7 @@ function doPost(e) {
   try {
     // Duplicate submission: same ID already stored → succeed without a second row.
     if (cache.get('id:' + v.id)) return json_({ ok: true, id: v.id, duplicate: true });
-    var sh = SpreadsheetApp.getActive().getSheetByName(SHEET);
+    var sh = book_().getSheetByName(SHEET);
     var found = sh.getRange('A:A').createTextFinder(v.id).matchEntireCell(true).findNext();
     if (found) {
       cache.put('id:' + v.id, '1', 21600);

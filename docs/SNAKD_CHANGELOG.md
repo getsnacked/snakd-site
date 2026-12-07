@@ -1,5 +1,10 @@
 # SNAKD website changelog
 
+## 2026-12-07 (night): survey connected (branch `final-phase1`, not live)
+- Apps Script project "SNAKD Survey" created in bader@getsnacked.app (standalone; `Code.gs` now opens the sheet by `SPREADSHEET_ID`), setup run, deployed as Web app (Me / Anyone).
+- `settings.survey_endpoint` set → survey section, `/survey/`, `/en/survey/` and the footer feedback link are now built.
+- Live test against the real endpoint: one row stored, duplicate ignored, invalid answer rejected.
+
 ## 2026-12-07 (evening): owner decisions applied (branch `final-phase1`)
 - **Official logo** (supplied 7 Dec) in header and footer (`brand/snakd-logo-original.png`, web copies `img/snakd-logo-*.webp`, not recoloured). App icons, favicon and share image rebuilt from it.
 - **Palette from the logo:** red `#B80106`, golden `#F1A101` (replaces `#E5302A` / sampled gold). Cream background, black text, white cards.

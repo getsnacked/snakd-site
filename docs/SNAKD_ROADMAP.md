@@ -31,8 +31,8 @@ Hero placement, partner section, Arcade host, survey invite/thanks, Meet SNAKD (
 ## Phase 3: SNAKD Arcade: **Deferred (next after approval)**
 X & O (friend / computer), Catch the Popcorn (30 s), SNAKD Run. Vanilla JS + canvas, one page each (`/arcade/xo/`, `/arcade/catch/`, `/arcade/run/`), loaded on demand, local best scores, Web Share. Mechanics can be built before sprites; not published until approved art exists.
 
-## Phase 4: Survey: **Completed, awaiting setup (owner)**
-Sheet created in SNAKD Drive; website and Apps Script built and tested. Goes live when the owner deploys the script (docs/SNAKD_SURVEY_SETUP.md) and the Web app URL is added.
+## Phase 4: Survey: **Completed and connected (7 Dec 2026)**
+Sheet and Apps Script in bader@getsnacked.app, Web app deployed, URL wired in, live test passed (docs/SNAKD_SURVEY_SETUP.md). Visible to the public once PR #4 is merged.
 
 ## Phase 5: Digital connectivity: **Deferred**
 `/links` page, branded 404 ("شكلنا أكلنا الصفحة!"), Snapchat/WhatsApp (need handles), privacy-friendly click analytics (needs tool choice).

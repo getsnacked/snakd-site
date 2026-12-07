@@ -19,7 +19,7 @@
     },
     "year": 2026,
     "email": "Snackedorders@gmail.com",
-    "survey_endpoint": "",
+    "survey_endpoint": "https://script.google.com/macros/s/AKfycbzu-zP_PkhOHcX48UkNMUp4yqx5Vk3pFokIboHyrVmivhhO89cod-R5qsd4rdn9KJ1B/exec",
     "_survey_endpoint": "Paste the Google Apps Script Web app URL here (Deploy → Web app). Empty = survey hidden on the live site."
   },
   "partners": [
