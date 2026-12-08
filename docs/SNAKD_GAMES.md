@@ -1,4 +1,16 @@
-# SNAKD Games (الألعاب): development notes (7 Dec 2026, branch `games`, not live)
+# SNAKD Games (الألعاب)
+
+## Levels + prize (8 Dec 2026, branch `levels`)
+- Order on the Games page: **SNAKD RUN → Catch the Popcorn → XO** (XO is just for fun, no prize).
+- SNAKD RUN and Catch the Popcorn each have **30 levels**. Progress is saved on the player's phone (no sign-up), with 1–3 stars per level.
+- **6 new levels per game per day** (replays are unlimited) so players come back. Change `DAILY_NEW` in `assets/games/kit.js` and `survey-backend/Code.gs` together.
+- **Prize:** finishing all 30 levels of RUN *or* Catch → name + Saudi mobile + consent → free popcorn code (SNK-XXXXX, any flavour, valid 7 days). **Once per mobile number, ever**, separate from the survey popcorn. Staff page shows "Games prize".
+- **Basic anti-cheat (server):** every finished level is logged with a random device ID (no personal data) in the **Game Progress** tab; the server only accepts levels in order, at a realistic pace (≥ 9 s RUN / 20 s Catch between levels) and max 6 new per day, and only issues the prize when all 30 are logged. A determined person could still script it; staff check name + last 4 digits at the window.
+- **SNAKD RUN in Riyadh:** 5 districts × 6 levels: Al Muruj (sunset villas), King Fahd Road (Kingdom Centre, Al Faisaliah, green "طريق الملك فهد" sign), Olaya, Financial District (night towers), Riyadh by Night. Landmarks are simplified silhouettes drawn in code (no logos); every level ends at the **SNAKD Al Muruj branch** (official logo image on the sign). Distance to the branch grows from 120 m to 758 m; speed and obstacle mix rise per level.
+- **Catch the Popcorn:** 3 stages × 10 levels (SNAKD Stage, Golden Cinema, Riyadh Night); target 12 → 79 points in 30 s; faster/swaying/burnt kernels increase.
+- Apps Script **version 3** deployed 8 Dec 2026 (same URL).
+
+## Earlier notes (7 Dec 2026)
 
 ## Structure
 - Nav: Home · Menu · **Games / الألعاب** · Locations · About (+ Order Now). Switch: `settings.sections.games` in `src/content.json` (false = nav item and pages removed).
