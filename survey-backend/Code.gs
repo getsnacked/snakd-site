@@ -9,7 +9,11 @@
  *    one free-popcorn voucher is issued into the separate "Vouchers" tab. Vouchers
  *    hold no survey answers and no submission ID, so answers stay anonymous.
  *    One voucher per phone number every VOUCHER_EVERY_DAYS; valid VOUCHER_VALID_DAYS.
- * 3. Staff: the /staff/ page POSTs {action:'check'|'redeem', pin, code}. The PIN lives
+ * 3. Games: each finished level is logged anonymously ({action:'lv'}) with a random device ID;
+ *    finishing all 30 levels of SNAKD RUN or Catch the Popcorn lets the player claim one free
+ *    popcorn ({action:'claim'}) once per mobile number, ever. The server checks level order,
+ *    realistic play time between levels and a daily limit of new levels.
+ * 4. Staff: the /staff/ page POSTs {action:'check'|'redeem', pin, code}. The PIN lives
  *    in Script Properties (STAFF_PIN), never in this file (the repository is public).
  *
  * The spreadsheet itself stays private: the public can only call this script.
@@ -34,11 +38,17 @@ var VOUCHER_EVERY_DAYS = 30;    // one voucher per phone number per 30 days
 var VOUCHER_VALID_DAYS = 7;     // valid until the end of the 7th day after issue (Riyadh time)
 var VOUCHER_KEEP_DAYS = 180;    // voucher rows (name + phone) are deleted after this
 var PIN_TRIES = 10;             // wrong staff PINs allowed per 15 minutes (all devices together)
+var GSHEET = 'Game Progress';
+var LEVELS = 30;                // levels per game for the prize
+var DAILY_NEW = 6;              // new levels a device can finish per game per day (keeps people coming back)
+var MIN_MS = { run: 9000, catch: 20000 };   // shortest realistic level, per game
+var G_HEAD = ['Key', 'Game', 'Levels done', 'Day', 'Done that day', 'Last completion', 'Level times (s)', 'First level at', 'Prize code'];
 
 // Vouchers columns
 var V_HEAD = ['Voucher code', 'Issued date', 'Issued time', 'Valid until', 'Name', 'Phone', 'Status',
-              'Redeemed date', 'Redeemed time', 'Language'];
-var C_CODE = 1, C_IDATE = 2, C_ITIME = 3, C_UNTIL = 4, C_NAME = 5, C_PHONE = 6, C_STATUS = 7, C_RDATE = 8, C_RTIME = 9;
+              'Redeemed date', 'Redeemed time', 'Language', 'Source'];
+var C_CODE = 1, C_IDATE = 2, C_ITIME = 3, C_UNTIL = 4, C_NAME = 5, C_PHONE = 6, C_STATUS = 7, C_RDATE = 8, C_RTIME = 9, C_SRC = 11;
+var V_FMT = ['@', 'yyyy-mm-dd', '@', 'yyyy-mm-dd', '@', '@', '@', 'yyyy-mm-dd', '@', '@', '@'];
 
 function setup() {
   var ss = book_();
@@ -59,7 +69,15 @@ function setup() {
   v.getRange('E2:F').setNumberFormat('@');
   v.getRange('H2:H').setNumberFormat('yyyy-mm-dd');
   v.getRange('I2:I').setNumberFormat('@');
+  v.getRange('K2:K').setNumberFormat('@');
   v.setColumnWidths(1, V_HEAD.length, 120);
+
+  var gp = ss.getSheetByName(GSHEET) || ss.insertSheet(GSHEET);
+  gp.getRange(1, 1, 1, G_HEAD.length).setValues([G_HEAD])
+    .setFontWeight('bold').setFontColor('#FFFFFF').setBackground('#B80106').setWrap(true);
+  gp.setFrozenRows(1);
+  gp.getRange('A2:B').setNumberFormat('@'); gp.getRange('D2:D').setNumberFormat('@'); gp.getRange('G2:G').setNumberFormat('@'); gp.getRange('I2:I').setNumberFormat('@');
+  gp.setColumnWidths(1, G_HEAD.length, 120);
 
   // Two voucher lines on the dashboard (rows 17-18 are free under the headline block).
   var d = ss.getSheetByName('Survey Dashboard');
@@ -89,6 +107,8 @@ function doPost(e) {
     return json_({ ok: false, error: 'bad_json' });
   }
   if (data && (data.action === 'check' || data.action === 'redeem')) return staff_(data);
+  if (data && data.action === 'lv') return level_(data);
+  if (data && data.action === 'claim') return claim_(data);
   return survey_(data);
 }
 
@@ -206,6 +226,7 @@ function voucherFor_(ss, w, lang) {
   hits.forEach(function (r) {
     if (r.getRow() < 2) return;
     var row = v.getRange(r.getRow(), 1, 1, V_HEAD.length).getValues()[0];
+    if (row[C_SRC - 1] === 'games') return;   // the games prize has its own rule
     var issued = row[C_IDATE - 1] instanceof Date ? row[C_IDATE - 1] : null;
     if (issued && (!last || issued >= last[C_IDATE - 1])) { last = row; lastRow = r.getRow(); }
   });
@@ -221,13 +242,18 @@ function voucherFor_(ss, w, lang) {
       return { status: 'recent', next: ymd_(nextDay) };
     }
   }
+  return issue_(v, w, lang, 'survey');
+}
+
+function issue_(v, w, lang, source) {
+  var now = new Date(), today = dayStart_(now);
   var code = newCode_(v);
   var untilDay = new Date(today.getTime() + VOUCHER_VALID_DAYS * 864e5);
   var rowNo = v.getLastRow() + 1;
   var rng = v.getRange(rowNo, 1, 1, V_HEAD.length);
-  rng.setNumberFormats([['@', 'yyyy-mm-dd', '@', 'yyyy-mm-dd', '@', '@', '@', 'yyyy-mm-dd', '@', '@']]);
+  rng.setNumberFormats([V_FMT]);
   rng.setValues([[code, today, Utilities.formatDate(now, TZ, 'HH:mm'), untilDay, clean_(w.name, 40), w.phone,
-                  'Active', '', '', lang]]);
+                  'Active', '', '', lang, source]]);
   return { status: 'issued', code: code, name: w.name, until: ymd_(untilDay) };
 }
 
@@ -273,7 +299,8 @@ function staff_(data) {
       name: String(row[C_NAME - 1]),
       phone: maskPhone_(String(row[C_PHONE - 1])),
       issued: row[C_IDATE - 1] instanceof Date ? ymd_(row[C_IDATE - 1]) : '',
-      until: until instanceof Date ? ymd_(until) : ''
+      until: until instanceof Date ? ymd_(until) : '',
+      source: row[C_SRC - 1] === 'games' ? 'games' : 'survey'
     };
     if (row[C_STATUS - 1] === 'Redeemed') {
       info.state = 'used';
@@ -291,6 +318,85 @@ function staff_(data) {
   } finally {
     lock.releaseLock();
   }
+}
+
+/* ---------------- games: level log + prize ---------------- */
+
+function gameArgs_(d) {
+  var dev = String(d.dev || ''), game = d.game === 'run' || d.game === 'catch' ? d.game : null;
+  if (!/^[A-Za-z0-9-]{12,40}$/.test(dev) || !game) return null;
+  return { dev: dev, game: game, key: dev + ':' + game };
+}
+function gameRow_(gp, key) {
+  var hit = gp.getRange('A:A').createTextFinder(key).matchEntireCell(true).findNext();
+  if (!hit || hit.getRow() < 2) return null;
+  return { r: hit.getRow(), v: gp.getRange(hit.getRow(), 1, 1, G_HEAD.length).getValues()[0] };
+}
+
+function level_(d) {
+  var a = gameArgs_(d); if (!a) return json_({ ok: false, error: 'bad' });
+  var level = Number(d.level), ms = Number(d.ms);
+  if (!(level % 1 === 0 && level >= 1 && level <= LEVELS)) return json_({ ok: false, error: 'level' });
+  if (!(ms >= MIN_MS[a.game] && ms < 3600000)) return json_({ ok: false, error: 'time' });
+  var cache = CacheService.getScriptCache();
+  var mk = 'lvrate:' + Utilities.formatDate(new Date(), TZ, 'yyyyMMddHHmm'), c = Number(cache.get(mk) || 0);
+  if (c >= 150) return json_({ ok: false, error: 'rate' });
+  cache.put(mk, String(c + 1), 120);
+  var lock = LockService.getScriptLock();
+  try { lock.waitLock(10000); } catch (e) { return json_({ ok: false, error: 'busy' }); }
+  try {
+    var gp = book_().getSheetByName(GSHEET), row = gameRow_(gp, a.key), now = Date.now();
+    var today = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
+    var done = row ? Number(row.v[2]) || 0 : 0;
+    if (level <= done) return json_({ ok: true, done: done });
+    if (level !== done + 1) return json_({ ok: false, error: 'order', done: done });
+    var dayCount = row && row.v[3] === today ? Number(row.v[4]) || 0 : 0;
+    if (dayCount >= DAILY_NEW) return json_({ ok: false, error: 'daily', done: done });
+    if (row && now - Number(row.v[5]) < MIN_MS[a.game] * 0.8) return json_({ ok: false, error: 'pace', done: done });
+    var times = (row ? String(row.v[6] || '') : '');
+    times = (times ? times + ',' : '') + Math.round(ms / 1000);
+    var vals = [a.key, a.game, level, today, dayCount + 1, now, times, row ? row.v[7] : Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm'), row ? row.v[8] : ''];
+    var r = row ? row.r : gp.getLastRow() + 1;
+    var rng = gp.getRange(r, 1, 1, G_HEAD.length);
+    rng.setNumberFormats([['@', '@', '0', '@', '0', '0', '@', '@', '@']]); rng.setValues([vals]);
+    return json_({ ok: true, done: level, today: dayCount + 1 });
+  } finally { lock.releaseLock(); }
+}
+
+function claim_(d) {
+  var a = gameArgs_(d); if (!a) return json_({ ok: false, error: 'bad' });
+  var w = validateVoucher_(d); if (w.error) return json_({ ok: false, error: w.error });
+  var lang = d.lang === 'en' ? 'en' : 'ar';
+  var lock = LockService.getScriptLock();
+  try { lock.waitLock(10000); } catch (e) { return json_({ ok: false, error: 'busy' }); }
+  try {
+    var ss = book_(), gp = ss.getSheetByName(GSHEET), v = ss.getSheetByName(VSHEET);
+    var row = gameRow_(gp, a.key);
+    if (!row || Number(row.v[2]) < LEVELS) return json_({ ok: false, error: 'levels', done: row ? Number(row.v[2]) : 0 });
+    // already claimed on this device → same code again
+    if (row.v[8]) {
+      var h = v.getRange('A:A').createTextFinder(String(row.v[8])).matchEntireCell(true).findNext();
+      if (h) { var vr = v.getRange(h.getRow(), 1, 1, V_HEAD.length).getValues()[0]; return json_({ ok: true, voucher: voucherInfo_(vr, 'existing') }); }
+    }
+    // once per mobile number, ever (games prize only)
+    var hits = v.getRange('F:F').createTextFinder(w.phone).matchEntireCell(true).findAll();
+    for (var i = 0; i < hits.length; i++) {
+      if (hits[i].getRow() < 2) continue;
+      var x = v.getRange(hits[i].getRow(), 1, 1, V_HEAD.length).getValues()[0];
+      if (x[C_SRC - 1] !== 'games') continue;
+      if (normName_(x[C_NAME - 1]) === normName_(w.name)) return json_({ ok: true, voucher: voucherInfo_(x, 'existing') });
+      return json_({ ok: true, voucher: { status: 'already' } });
+    }
+    var out = issue_(v, w, lang, 'games');
+    gp.getRange(row.r, 9).setNumberFormat('@').setValue(out.code);
+    return json_({ ok: true, voucher: out });
+  } finally { lock.releaseLock(); }
+}
+
+function voucherInfo_(x, status) {
+  var until = x[C_UNTIL - 1], today = dayStart_(new Date());
+  var state = x[C_STATUS - 1] === 'Redeemed' ? 'used' : (until instanceof Date && today <= until ? 'active' : 'expired');
+  return { status: status, code: String(x[C_CODE - 1]), name: String(x[C_NAME - 1]), until: until instanceof Date ? ymd_(until) : '', state: state };
 }
 
 /* ---------------- housekeeping ---------------- */

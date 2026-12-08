@@ -206,6 +206,182 @@
     })();
   }
 
+
+  /* ---------- levels: progress on this device, synced anonymously for the popcorn prize ---------- */
+  var LEVELS = 30, DAILY_NEW = 6;
+  var endpoint = stage.getAttribute('data-endpoint') || '';
+  function riyadhDay() { try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh' }).format(new Date()); } catch (e) { return new Date().toISOString().slice(0, 10); } }
+  function devId() {
+    var v = ls('snakd_dev');
+    if (!v) { var r = new Uint8Array(14); (window.crypto || window.msCrypto).getRandomValues(r); v = 'd' + Date.now().toString(36) + '-' + Array.prototype.map.call(r, function (x) { return (x % 36).toString(36); }).join(''); ls('snakd_dev', v); }
+    return v;
+  }
+  function prog(game) {
+    var p; try { p = JSON.parse(ls('snakd_lv_' + game) || 'null'); } catch (e) { p = null; }
+    p = p || { done: 0, stars: [], times: [], day: '', today: 0 };
+    if (p.day !== riyadhDay()) { p.day = riyadhDay(); p.today = 0; }
+    return p;
+  }
+  function saveProg(game, p) { ls('snakd_lv_' + game, JSON.stringify(p)); }
+  function canPlay(game, level) {
+    var p = prog(game);
+    if (level <= p.done) return 'ok';
+    if (level === p.done + 1) return p.today >= DAILY_NEW ? 'daily' : 'ok';
+    return 'locked';
+  }
+  // record a won level; returns {first:bool}
+  function levelDone(game, level, stars, ms) {
+    var p = prog(game), first = level === p.done + 1;
+    p.stars[level - 1] = Math.max(p.stars[level - 1] || 0, stars);
+    if (first) { p.done = level; p.today++; p.times[level - 1] = ms; queue(game, level, ms); }
+    saveProg(game, p); flush();
+    return { first: first };
+  }
+  // sync queue: send finished levels in order; retried until the server has them
+  function q() { try { return JSON.parse(ls('snakd_lvq') || '[]'); } catch (e) { return []; } }
+  function queue(game, level, ms) { var a = q(); a.push({ g: game, l: level, ms: Math.round(ms) }); ls('snakd_lvq', JSON.stringify(a)); }
+  var flushing = false, retryT = 0;
+  function flush() {
+    if (flushing || !endpoint) return Promise.resolve();
+    var a = q(); if (!a.length) return Promise.resolve();
+    flushing = true; var it = a[0];
+    return fetch(endpoint, { method: 'POST', body: JSON.stringify({ action: 'lv', dev: devId(), game: it.g, level: it.l, ms: it.ms }) })
+      .then(function (r) { return r.json(); })
+      .then(function (r) {
+        flushing = false;
+        if (r.ok) { a = q(); a.shift(); ls('snakd_lvq', JSON.stringify(a)); return flush(); }
+        if (r.error === 'order' && typeof r.done === 'number' && r.done < it.l - 1) {   // server missed earlier levels: resend them first
+          var p = prog(it.g), fill = []; for (var l = r.done + 1; l < it.l; l++) fill.push({ g: it.g, l: l, ms: p.times[l - 1] || (it.g === 'run' ? 15000 : 30000) });
+          ls('snakd_lvq', JSON.stringify(fill.concat(q()))); clearTimeout(retryT); retryT = setTimeout(flush, 12000); return;
+        }
+        if (r.error === 'level' || r.error === 'bad' || r.error === 'time') { a = q(); a.shift(); ls('snakd_lvq', JSON.stringify(a)); return flush(); }
+        clearTimeout(retryT); retryT = setTimeout(flush, r.error === 'pace' ? 12000 : 30000);
+      })
+      .catch(function () { flushing = false; clearTimeout(retryT); retryT = setTimeout(flush, 30000); });
+  }
+  flush();
+
+  function stars(n, big) {
+    var w = el('div', 'g-stars' + (big ? ' big' : ''));
+    for (var i = 0; i < 3; i++) { var s = el('span', 'g-star' + (i < n ? ' on' : '')); s.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.5L12 17.3l-5.9 3.2 1.3-6.5L2.5 9.4l6.6-.8z"/></svg>'; s.style.animationDelay = (0.15 + i * 0.18) + 's'; w.appendChild(s); }
+    w.setAttribute('aria-label', n + ' / 3');
+    return w;
+  }
+  function untilMidnight() {
+    var now = new Date(), r = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Riyadh' }));
+    var m = (24 * 60) - (r.getHours() * 60 + r.getMinutes()); return Math.floor(m / 60) + ':' + ('0' + (m % 60)).slice(-2);
+  }
+  // level map overlay. o: {game, title, group(level)->label|null, onPlay(level)}
+  function levelMap(o) {
+    var p = prog(o.game), node = el('div', 'lv');
+    var head = el('div', 'lv-head');
+    var bar = el('div', 'lv-bar'), fill = el('span'); fill.style.width = (p.done / LEVELS * 100) + '%'; bar.appendChild(fill);
+    head.appendChild(el('p', 'lv-count', tr('المستوى ', 'Level ') + Math.min(LEVELS, p.done + 1) + ' / ' + LEVELS));
+    head.appendChild(bar);
+    var prizeLine = el('p', 'lv-prize');
+    prizeLine.innerHTML = p.done >= LEVELS ? tr('خلّصت الـ30 مستوى! فشارك المجاني جاهز 🍿', 'All 30 levels done! Your free popcorn is ready 🍿')
+      : tr('خلّص الـ30 مستوى واربح <b>فشار مجاني</b> من شباك سناكد', 'Finish all 30 levels to win a <b>free popcorn</b> at the SNAKD window');
+    head.appendChild(prizeLine);
+    if (p.done < LEVELS) {
+      var left = Math.max(0, DAILY_NEW - p.today);
+      head.appendChild(el('p', 'lv-daily', left ? tr('باقي لك اليوم ' + left + ' مستويات جديدة', left + ' new levels left today') : tr('خلصت مستويات اليوم! ارجع بعد ' + untilMidnight() + ' ساعة', "That's today's new levels! Back in " + untilMidnight() + ' h')));
+    }
+    node.appendChild(head);
+    var grid = el('div', 'lv-grid'), cur = null;
+    for (var l = 1; l <= LEVELS; l++) (function (l) {
+      var g = o.group && o.group(l);
+      if (g) grid.appendChild(el('p', 'lv-group', g));
+      var st = canPlay(o.game, l), b = el('button', 'lv-tile');
+      b.type = 'button';
+      var num = el('span', 'lv-n num', String(l)); b.appendChild(num);
+      if (l <= p.done) { b.classList.add('done'); b.appendChild(stars(p.stars[l - 1] || 1)); b.setAttribute('aria-label', tr('المستوى ', 'Level ') + l + ', ' + (p.stars[l - 1] || 1) + tr(' نجوم', ' stars')); }
+      else if (st === 'ok') { b.classList.add('cur'); cur = b; b.setAttribute('aria-label', tr('المستوى ', 'Level ') + l + tr('، العب الحين', ', play now')); }
+      else { b.classList.add('lock'); b.innerHTML += '<svg class="lv-lock" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z"/></svg>'; b.setAttribute('aria-label', tr('المستوى ', 'Level ') + l + tr(' مقفل', ' locked')); if (st === 'daily') b.classList.add('tomorrow'); }
+      if (l === LEVELS) b.classList.add('last');
+      b.addEventListener('click', function () {
+        var s2 = canPlay(o.game, l);
+        if (s2 === 'ok') { pnl.close(); o.onPlay(l); }
+        else if (s2 === 'daily') toast(tr('ارجع بكرة لمستويات جديدة!', 'Come back tomorrow for new levels!'));
+        else toast(tr('خلّص المستوى ' + (p.done + 1) + ' أول', 'Finish level ' + (p.done + 1) + ' first'));
+      });
+      grid.appendChild(b);
+    })(l);
+    node.appendChild(grid);
+    var btns = [];
+    if (p.done >= LEVELS) btns.push({ label: tr('استلم فشارك المجاني', 'Get your free popcorn'), primary: true, on: function () { pnl.close(); prize(o); } });
+    else if (canPlay(o.game, p.done + 1) === 'ok') btns.push({ label: tr('العب المستوى ', 'Play level ') + (p.done + 1), primary: true, on: function () { pnl.close(); o.onPlay(p.done + 1); } });
+    var pnl = panel({ cls: 'g-map', sprite: o.sprite, kicker: o.kicker, title: o.title, node: node, buttons: btns });
+    setTimeout(function () { if (cur) grid.scrollTop = Math.max(0, cur.offsetTop - grid.clientHeight / 2 + cur.offsetHeight / 2); }, 60);
+    return pnl;
+  }
+  // result after a level. o: {game, level, win, stars, line, sprite, stats, next(), retry(), map()}
+  function levelEnd(o) {
+    var node = el('div', 'lv-end');
+    if (o.win) node.appendChild(stars(o.stars, true));
+    if (o.stats) node.appendChild(el('p', 'lv-stats', o.stats));
+    var p = prog(o.game), btns = [];
+    if (o.win && o.level >= LEVELS) btns.push({ label: tr('استلم فشارك المجاني', 'Get your free popcorn'), primary: true, on: function () { pn.close(); prize(o); } });
+    else if (o.win) {
+      var nx = o.level + 1, st = canPlay(o.game, nx);
+      if (st === 'ok') btns.push({ label: tr('المستوى ', 'Level ') + nx, primary: true, on: function () { pn.close(); o.play(nx); } });
+      else if (st === 'daily') node.appendChild(el('p', 'lv-daily', tr('خلصت مستويات اليوم الجديدة. ارجع بكرة تكمل!', "That's all the new levels for today. Come back tomorrow!")));
+      btns.push({ label: tr('أعد المستوى', 'Replay level'), on: function () { pn.close(); o.play(o.level); } });
+    } else btns.push({ label: tr('جولة ثانية؟', 'Try again?'), primary: true, on: function () { pn.close(); o.play(o.level); } });
+    btns.push({ label: tr('كل المستويات', 'All levels'), on: function () { pn.close(); o.map(); } });
+    var pn = panel({ cls: 'g-over', sprite: o.sprite, kicker: tr('المستوى ', 'Level ') + o.level + (o.group ? ' · ' + o.group : ''), title: o.line, node: node, buttons: btns });
+    if (o.win) play(o.level >= LEVELS ? 'win' : 'gold'); else play('lose');
+    return pn;
+  }
+  // prize claim: name + number → popcorn code (once per number, ever)
+  function prize(o) {
+    var saved = null; try { saved = JSON.parse(ls('snakd_gprize') || 'null'); } catch (e) {}
+    if (saved && saved.code) return showPrize(saved, o);
+    var f = el('form', 'pz'); f.noValidate = true;
+    f.innerHTML = '<p class="pz-intro">' + tr('كفو عليك! خلّصت الـ30 مستوى. اكتب اسمك ورقم جوالك ونعطيك كود فشار مجاني بأي نكهة من شباك سناكد المروج. الجائزة مرة وحدة لكل رقم.', 'You did it! All 30 levels. Add your name and mobile number and we\'ll give you a code for a free popcorn in any flavour at the SNAKD Al Muruj window. One prize per number.') + '</p>' +
+      '<label class="fld" for="pz-name">' + tr('الاسم', 'Name') + '</label><input class="inp" id="pz-name" autocomplete="name" maxlength="40">' +
+      '<label class="fld" for="pz-phone">' + tr('رقم الجوال', 'Mobile number') + '</label><input class="inp num" id="pz-phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="05XXXXXXXX" dir="ltr" maxlength="16">' +
+      '<label class="chk"><input type="checkbox" id="pz-ok"><span>' + tr('أوافق إن سناكد يحفظ اسمي ورقمي لإصدار الكود والتحقق منه فقط، وينحذفون بعد 6 شهور.', 'I agree that SNAKD keeps my name and number only to issue and check this code; they are deleted after 6 months.') + '</span></label>' +
+      '<p class="pz-err" role="alert" hidden></p>';
+    var pn = panel({ cls: 'g-prize', sprite: 'celebrate', kicker: tr('جائزة الألعاب', 'Games prize'), title: tr('فشار مجاني لك!', 'Free popcorn for you!'), node: f,
+      buttons: [{ label: tr('أرسل واحصل على الكود', 'Send & get my code'), primary: true, on: submit }, { label: tr('رجوع', 'Back'), on: function () { pn.close(); if (o.map) o.map(); } }] });
+    function err(m) { var e = f.querySelector('.pz-err'); e.textContent = m; e.hidden = false; }
+    function submit() {
+      var name = f.querySelector('#pz-name').value.replace(/\s+/g, ' ').trim(), phone = normPhone(f.querySelector('#pz-phone').value);
+      if (!/^[A-Za-zÀ-ɏ؀-ۿݐ-ݿ .'\-]{2,40}$/.test(name)) return err(tr('اكتب اسمك (حرفين على الأقل).', 'Enter your name (at least 2 letters).'));
+      if (!phone) return err(tr('اكتب رقم جوال سعودي يبدأ بـ 05.', 'Enter a Saudi mobile number starting with 05.'));
+      if (!f.querySelector('#pz-ok').checked) return err(tr('وافق على حفظ بياناتك عشان نعطيك الكود.', 'Tick the box so we can issue your code.'));
+      if (!endpoint) return err(tr('الجوائز مو متاحة في هذي النسخة.', 'Prizes are not available in this version.'));
+      var btn = pn.el.querySelector('.btn-red'); btn.disabled = true;
+      flush().then(function () {
+        return fetch(endpoint, { method: 'POST', body: JSON.stringify({ action: 'claim', dev: devId(), game: o.game, name: name, phone: phone, consent: true, lang: L }) }).then(function (r) { return r.json(); });
+      }).then(function (r) {
+        btn.disabled = false;
+        if (!r.ok) {
+          if (r.error === 'levels') { flush(); return err(tr('لحظة، نحفظ تقدمك في المستويات… جرّب بعد دقيقة.', 'Hold on, still saving your level progress… try again in a minute.')); }
+          if (r.error === 'name' || r.error === 'phone' || r.error === 'consent') return err(tr('تأكد من الاسم والرقم.', 'Check your name and number.'));
+          return err(tr('ما قدرنا نرسل. جرّب مرة ثانية.', "Couldn't send. Please try again."));
+        }
+        var v = r.voucher;
+        if (v.status === 'already') return err(tr('هذا الرقم استلم جائزة الألعاب من قبل.', 'This number has already received the games prize.'));
+        ls('snakd_gprize', JSON.stringify(v)); pn.close(); showPrize(v, o);
+      }).catch(function () { btn.disabled = false; err(tr('ما قدرنا نتصل. تأكد من الإنترنت وجرّب مرة ثانية.', "Couldn't connect. Check the internet and try again.")); });
+    }
+  }
+  function showPrize(v, o) {
+    var t = el('div', 'ticket');
+    var dt; try { dt = new Intl.DateTimeFormat(L === 'ar' ? 'ar-u-ca-gregory-nu-latn' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Riyadh' }).format(new Date(v.until + 'T12:00:00+03:00')); } catch (e) { dt = v.until; }
+    t.innerHTML = '<p class="ticket-k">' + tr('فشار مجاني بأي نكهة', 'Free popcorn, any flavour') + '</p><p class="ticket-code num" dir="ltr"></p>' +
+      '<p class="ticket-meta"><span>' + tr('باسم', 'For') + ' <b class="pz-n"></b></span><span>' + tr('صالح لين', 'Valid until') + ' <b>' + dt + '</b></span></p>' +
+      '<p class="ticket-show">' + tr('ورّ هذا الكود في شباك سناكد المروج.', 'Show this code at the SNAKD Al Muruj window.') + '</p>';
+    t.querySelector('.ticket-code').textContent = v.code; t.querySelector('.pz-n').textContent = v.name;
+    var pn = panel({ cls: 'g-prize', sprite: 'celebrate', kicker: tr('جائزة الألعاب', 'Games prize'), title: tr('مبروك! فشارك جاهز', 'Congrats! Your popcorn is ready'), node: t,
+      buttons: [{ label: tr('كل المستويات', 'All levels'), primary: true, on: function () { pn.close(); if (o.map) o.map(); } }, { label: tr('شارك إنجازك', 'Share'), on: function () { share(tr('خلّصت الـ30 مستوى في ألعاب سناكد وفزت بفشار مجاني! جرّبها', 'I finished all 30 levels in the SNAKD games and won free popcorn! Try it')); } }] });
+  }
+  function normPhone(v) {
+    v = String(v || '').replace(/[٠-٩]/g, function (c) { return c.charCodeAt(0) - 0x0660; }).replace(/[۰-۹]/g, function (c) { return c.charCodeAt(0) - 0x06F0; }).replace(/[\s\-().]/g, '');
+    var m = /^(?:\+966|00966|966|0)?(5\d{8})$/.exec(v); return m ? '0' + m[1] : null;
+  }
+
   window.SNK = { L: L, tr: tr, pick: pick, RM: RM, el: el, play: play, best: best, toast: toast, share: share, img: img, imgs: imgs, fonts: fonts,
-    ready: ready, panel: panel, gameOver: gameOver, canvas: canvas, pos: pos, rr: rr, kernel: kernel, Particles: Particles, countdown: countdown, stage: stage };
+    ready: ready, panel: panel, gameOver: gameOver, canvas: canvas, LEVELS: LEVELS, prog: prog, canPlay: canPlay, levelDone: levelDone, levelMap: levelMap, levelEnd: levelEnd, prize: prize, stars: stars, pos: pos, rr: rr, kernel: kernel, Particles: Particles, countdown: countdown, stage: stage };
 })();
