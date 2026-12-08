@@ -79,9 +79,9 @@ html[dir=rtl] .g-other{padding:10px 10px 10px 20px}
 .g-other img{width:52px;height:52px;object-fit:contain;filter:drop-shadow(0 4px 6px rgba(0,0,0,.3))}
 
 /* ---------- overlays ---------- */
-.g-ov{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:16px;background:radial-gradient(circle at 50% 40%,rgba(60,0,2,.55),rgba(20,0,1,.82));opacity:0;transition:opacity .25s;overflow:auto}
+.g-ov{position:absolute;inset:0;z-index:5;display:flex;padding:84px 16px 16px;background:radial-gradient(circle at 50% 40%,rgba(60,0,2,.55),rgba(20,0,1,.82));opacity:0;transition:opacity .25s;overflow:auto}
 .g-ov.in{opacity:1}.g-ov.out{opacity:0}
-.g-card{position:relative;width:min(420px,100%);background:var(--cream);color:var(--black);border-radius:26px;padding:86px 24px 24px;text-align:center;margin-top:60px;
+.g-card{position:relative;width:min(420px,100%);background:var(--cream);color:var(--black);border-radius:26px;padding:86px 24px 24px;text-align:center;margin:auto;
   box-shadow:0 30px 60px -20px rgba(0,0,0,.6);transform:translateY(24px) scale(.94);transition:transform .45s cubic-bezier(.2,.9,.3,1.35)}
 .g-ov.in .g-card{transform:none}
 .g-card-art{position:absolute;top:-70px;left:50%;width:auto;height:150px;transform:translateX(-50%);filter:drop-shadow(0 14px 14px rgba(0,0,0,.35));animation:g-float 3.6s ease-in-out infinite}
@@ -94,8 +94,11 @@ html[lang=ar] .g-card-t{font-family:Cairo,sans-serif;font-weight:900;text-transf
 .g-card-btns .btn{width:100%;min-height:50px}
 .g-card-btns .btn-line{color:var(--black);background:transparent}
 .g-card-btns .btn-line:hover{background:var(--black);color:#fff}
-.g-ov.compact{align-items:center}
-.g-ov.compact .g-card{padding:58px 20px 18px;margin-top:44px;width:min(460px,100%)}
+.g-ov.compact{padding-top:58px}
+.g-ov.compact.g-map{padding-top:48px}
+.g-ov.compact .g-card{padding:58px 20px 18px;width:min(460px,100%)}
+.g-ov.compact.g-map .g-card-art{height:80px;top:-40px}
+.g-ov.compact.g-map .g-card{padding-top:46px}
 .g-ov.compact .g-card-art{height:100px;top:-50px}
 .g-ov.compact .g-card-t{font-size:clamp(24px,4vw,32px);margin:2px 0 4px}
 .g-ov.compact .g-score{margin:4px 0 0}
@@ -201,3 +204,54 @@ html[lang=ar] .xo-res-t{font-family:Cairo,sans-serif;font-weight:900;text-transf
 @keyframes g-line{from{transform:var(--r,rotate(0)) scaleX(0)}to{transform:var(--r,rotate(0)) scaleX(1)}}
 @keyframes g-up{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.g-hero-glow,.gc-burst,.xo-host-glow,.g-hero-art img,.xo-host-img,.g-card-art,.g-newbest{animation:none!important}}
+
+/* ---------- levels ---------- */
+.g-map .g-card{width:min(600px,100%)}
+.g-prize .g-card{width:min(480px,100%)}
+.lv{text-align:start}
+.lv-head{text-align:center;margin-bottom:12px}
+.lv-count{margin:4px 0 8px;font-family:var(--display);font-size:22px;color:var(--red-ink)}
+html[lang=ar] .lv-count{font-family:Cairo,sans-serif;font-weight:900}
+.lv-bar{height:12px;border-radius:999px;background:rgba(184,1,6,.12);overflow:hidden}
+.lv-bar span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#F1A101,#B80106);transition:width .6s}
+html[dir=rtl] .lv-bar span{margin-inline-start:0}
+.lv-prize{margin:10px 0 4px;font-size:15px}
+.lv-prize b{color:var(--red-ink)}
+.lv-daily{margin:6px auto 0;font-size:13px;font-weight:800;color:var(--black);background:rgba(241,161,1,.25);display:inline-block;padding:5px 12px;border-radius:999px}
+.lv-grid{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:8px;max-height:min(46vh,380px);overflow:auto;padding:4px 2px 8px}
+@media (max-width:420px){.lv-grid{gap:6px}.lv-n{font-size:18px}.lv-tile{border-radius:11px}.g-star svg{width:9px;height:9px}}
+.lv-group{grid-column:1/-1;margin:10px 0 0;font-weight:900;font-size:14px;color:var(--red-ink);display:flex;align-items:center;gap:8px}
+.lv-group:after{content:"";flex:1;height:2px;background:rgba(184,1,6,.15)}
+.lv-tile{position:relative;aspect-ratio:1;border:0;border-radius:14px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:inherit;
+  background:#fff;box-shadow:0 4px 0 #E2C7B8;transition:transform .12s}
+.lv-tile:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.lv-n{font-family:var(--display);font-size:22px;line-height:1;color:var(--black)}
+.lv-tile.done{background:linear-gradient(180deg,#FFF3D6,#FFE2A0);box-shadow:0 4px 0 #D49A2A}
+.lv-tile.cur{background:var(--red-ink);box-shadow:0 4px 0 #6E0003;animation:g-bounce 1.4s ease-in-out infinite}
+.lv-tile.cur .lv-n{color:#fff}
+.lv-tile.lock{background:#EFE3DB;box-shadow:0 4px 0 #D8C6BB;cursor:default}
+.lv-tile.lock .lv-n{color:#6B5A50;font-size:16px}
+.lv-lock{width:14px;height:14px;fill:#6B5A50}
+.lv-tile.tomorrow .lv-lock{fill:var(--gold)}
+.lv-tile.last:before{content:"🍿";position:absolute;top:-8px;inset-inline-end:-6px;font-size:18px}
+.lv-tile:not(.lock):hover{transform:translateY(-2px)}
+.g-stars{display:flex;justify-content:center;gap:1px}
+.g-star svg{width:12px;height:12px;fill:#E2C7B8}
+.g-star.on svg{fill:#F1A101;filter:drop-shadow(0 1px 0 #9A5A00)}
+.g-stars.big{gap:6px;margin:6px 0 4px}
+.g-stars.big .g-star svg{width:44px;height:44px}
+.g-stars.big .g-star{animation:g-starin .5s cubic-bezier(.2,.9,.3,1.6) both}
+.lv-end{display:flex;flex-direction:column;align-items:center}
+.lv-stats{margin:6px 0 0;color:var(--soft);font-weight:700;font-size:14px}
+.g-ov.compact .g-stars.big .g-star svg{width:34px;height:34px}
+.pz{text-align:start}
+.pz-intro{margin:0 0 8px;color:var(--soft);font-size:14px;text-align:center}
+.pz-err{margin:10px 0 0;color:var(--red-dark);font-weight:800;font-size:14px}
+.g-prize .ticket{margin:10px auto 0}
+.gc-prog{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800}
+.gc-prog i{display:block;width:70px;height:7px;border-radius:9px;background:rgba(0,0,0,.2);overflow:hidden}
+.gc-prog i b{display:block;height:100%;background:#fff;border-radius:inherit}
+.gc-gold .gc-prog i b{background:var(--black)}
+.gc-prize{display:inline-flex;align-items:center;gap:6px;margin-top:4px;font-size:13px;font-weight:800;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.18);align-self:flex-start}
+.gc-gold .gc-prize{background:rgba(0,0,0,.12)}
+@keyframes g-starin{0%{transform:scale(0) rotate(-40deg)}100%{transform:none}}

@@ -4,6 +4,18 @@
   var K = window.SNK, tr = K.tr, el = K.el, st = K.stage;
   var DUR = 30, H = 640, FLOOR = 62;
   var V = { plain: 1, gold: 3, burnt: -5 };
+  // 30 levels on three stages: the target rises, popcorn falls faster and more burnt kernels sneak in
+  var STAGES = [
+    { ar: 'مسرح سناكد', en: 'SNAKD Stage', top: '#C8090E', mid: '#9A0205', bot: '#5E0003', light: 'rgba(255,214,140,.55)' },
+    { ar: 'السينما الذهبية', en: 'Golden Cinema', top: '#7A4A00', mid: '#4A2600', bot: '#1E0E00', light: 'rgba(255,220,120,.6)' },
+    { ar: 'سهرة الرياض', en: 'Riyadh Night', top: '#24104A', mid: '#14082E', bot: '#060212', light: 'rgba(200,140,255,.45)' }
+  ];
+  function LVP(l) {
+    var k = (l - 1) / 29;
+    return { target: Math.round(12 + (l - 1) * 2.3), spawn: 1.15 + k * 1.3, ramp: 1.6 + k * 1.6, fall: 160 + k * 150, fallRamp: 180 + k * 140,
+      burnt: l < 3 ? 0 : 0.06 + k * 0.12, gold: 0.13 - k * 0.04, sway: l >= 11 ? 4 + k * 8 : 0, fast: l >= 16 ? 0.1 + k * 0.15 : 0, stage: STAGES[Math.min(2, Math.floor((l - 1) / 10))] };
+  }
+  var LV = LVP(1), level = 1, t0 = 0;
 
   Promise.all([K.imgs(['bucket', 'celebrate', 'exp-laugh', 'exp-yum']), K.fonts()]).then(function (r) {
     var IM = r[0];
@@ -17,9 +29,9 @@
     function buildBg() {
       var W = cv.W, c = document.createElement('canvas'); c.width = Math.ceil(W * cv.s); c.height = Math.ceil(H * cv.s);
       var b = c.getContext('2d'); b.scale(cv.s, cv.s);
-      var gr = b.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#C8090E'); gr.addColorStop(0.6, '#9A0205'); gr.addColorStop(1, '#5E0003');
+      var sg = LV.stage, gr = b.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, sg.top); gr.addColorStop(0.6, sg.mid); gr.addColorStop(1, sg.bot);
       b.fillStyle = gr; b.fillRect(0, 0, W, H);
-      var sp = b.createRadialGradient(W / 2, -40, 10, W / 2, -40, H * 0.95); sp.addColorStop(0, 'rgba(255,214,140,.55)'); sp.addColorStop(1, 'rgba(255,214,140,0)');
+      var sp = b.createRadialGradient(W / 2, -40, 10, W / 2, -40, H * 0.95); sp.addColorStop(0, LV.stage.light); sp.addColorStop(1, 'rgba(0,0,0,0)');
       b.fillStyle = sp; b.fillRect(0, 0, W, H);
       // big soft popcorn silhouettes at the edges
       b.globalAlpha = 0.13; [[0.04, 0.3, 60], [0.96, 0.22, 74], [0.08, 0.72, 48], [0.93, 0.62, 56]].forEach(function (q) { K.kernel(b, q[0] * W, q[1] * H, q[2], q[0] * 3, 'gold'); }); b.globalAlpha = 1;
@@ -40,13 +52,15 @@
     function diff() { return Math.min(1, t / DUR); }
     function spawn() {
       var k = diff(), r = Math.random(), kind = 'plain';
-      if (t > 4 && r < 0.11 + k * 0.07) kind = 'burnt'; else if (r > 0.86 - k * 0.04) kind = 'gold';
+      if (t > 3 && r < LV.burnt * (0.7 + k * 0.6)) kind = 'burnt'; else if (r > 1 - LV.gold) kind = 'gold';
       var size = kind === 'gold' ? 23 : 20 + Math.random() * 4;
-      items.push({ x: 30 + Math.random() * (cv.W - 60), y: -30, vy: 170 + k * 260 + Math.random() * 60, sw: Math.random() * 6, ph: Math.random() * 6, r: size, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 4, kind: kind, dead: false, fade: 0 });
+      var vy = LV.fall + k * LV.fallRamp + Math.random() * 60; if (Math.random() < LV.fast) vy *= 1.45;
+      items.push({ x: 30 + Math.random() * (cv.W - 60), y: -30, vy: vy, sw: LV.sway ? LV.sway + Math.random() * 4 : Math.random() * 6, ph: Math.random() * 6, r: size, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 4, kind: kind, dead: false, fade: 0 });
     }
     function cheer(n) {
       var lines = [[8, tr('توك تسخّن!', 'Just warming up!')], [20, tr('واضح إنك تحب البوب كورن', 'You clearly love popcorn')], [35, tr('محترف سناكد!', 'SNAKD pro!')], [55, tr('ملك البوب كورن!', 'Popcorn king!')]];
       lines.forEach(function (l) { if (n >= l[0] && !said[l[0]]) { said[l[0]] = 1; K.toast(l[1]); } });
+      if (n >= LV.target && !said.goal) { said.goal = 1; K.toast(tr('وصلت الهدف! كمّل للنجوم', 'Target hit! Keep going for stars')); K.play('gold'); }
     }
 
     // ---- input ----
@@ -78,7 +92,7 @@
       P.x += P.vx * dt; P.x = Math.max(P.w * 0.45, Math.min(cv.W - P.w * 0.45, P.x));
       P.squash = Math.max(0, P.squash - dt * 4);
       // spawn
-      spawnAcc += dt * (1.3 + k * 2.6);
+      spawnAcc += dt * (LV.spawn + k * LV.ramp);
       while (spawnAcc >= 1) { spawnAcc -= 1; spawn(); }
       var mouthY = H - FLOOR - P.h * 0.72, half = P.w * 0.5;
       for (var i = items.length - 1; i >= 0; i--) {
@@ -153,8 +167,11 @@
       var sx = rtl ? W - 18 : 18;
       g.textAlign = rtl ? 'right' : 'left'; g.textBaseline = 'alphabetic';
       g.font = '400 46px Anton, Impact, sans-serif'; g.lineWidth = 6; g.strokeStyle = '#5E0003'; g.strokeText(score, sx, 74); g.fillStyle = '#fff'; g.fillText(score, sx, 74);
-      g.font = '800 14px ' + (rtl ? 'Cairo' : 'Montserrat') + ', sans-serif'; g.fillStyle = '#FFD9A0'; g.fillText(tr('النقاط', 'SCORE'), sx, 24);
-      if (combo >= 6) { g.font = '400 22px Anton, Impact, sans-serif'; g.fillStyle = '#FFD24A'; g.fillText('×' + (combo >= 15 ? 3 : 2) + '  ' + tr('سلسلة', 'STREAK') + ' ' + combo, sx, 102); }
+      g.font = '800 14px ' + (rtl ? 'Cairo' : 'Montserrat') + ', sans-serif'; g.fillStyle = '#FFD9A0'; g.direction = rtl ? 'rtl' : 'ltr'; g.textAlign = 'start'; g.fillText(tr('المستوى ', 'LEVEL ') + level + '  ·  ' + tr('الهدف ', 'TARGET ') + LV.target, sx, 24); g.direction = 'ltr'; g.textAlign = rtl ? 'right' : 'left';
+      // target bar
+      var tb = 150, tx0 = rtl ? sx - tb : sx, kk = Math.min(1, score / LV.target);
+      g.fillStyle = 'rgba(0,0,0,.3)'; K.rr(g, tx0, 84, tb, 8, 4); g.fill(); g.fillStyle = score >= LV.target ? '#FFD24A' : '#fff'; K.rr(g, rtl ? sx - tb * kk : tx0, 84, Math.max(8, tb * kk), 8, 4); g.fill();
+      if (combo >= 6) { g.font = '400 22px Anton, Impact, sans-serif'; g.fillStyle = '#FFD24A'; g.fillText('×' + (combo >= 15 ? 3 : 2) + '  ' + tr('سلسلة', 'STREAK') + ' ' + combo, sx, 120); }
       // timer ring
       var cx = rtl ? 50 : W - 50, cy = 50, k = left / DUR, low = left <= 5;
       g.beginPath(); g.arc(cx, cy, 30, 0, 7); g.fillStyle = 'rgba(0,0,0,.28)'; g.fill();
@@ -165,20 +182,26 @@
     }
 
     // ---- flow ----
-    function start() {
-      reset(); state = 'count';
-      K.countdown(function () { state = 'play'; t = 0; lastTick = 99; });
+    var game = 'catch';
+    function group(l) { return (l - 1) % 10 === 0 ? (K.L === 'ar' ? LVP(l).stage.ar : LVP(l).stage.en) : null; }
+    function openMap() { state = 'idle'; K.levelMap({ game: game, sprite: 'bucket', kicker: tr('لمّ البوب كورن', 'Catch the Popcorn'), title: tr('30 مستوى، فشار واحد مجاني', '30 levels, one free popcorn'), group: group, onPlay: start, map: openMap }); }
+    function start(l) {
+      level = l; LV = LVP(l); bg = null; reset(); state = 'count';
+      K.toast(tr('المستوى ', 'Level ') + l + ' · ' + tr('الهدف ', 'Target ') + LV.target);
+      K.countdown(function () { state = 'play'; t = 0; lastTick = 99; t0 = performance.now(); });
     }
     function end() {
       state = 'over'; keys = {};
-      var n = score, line, sprite;
-      if (n >= 55) { line = tr('ملك البوب كورن!', 'Popcorn king!'); sprite = 'celebrate'; }
-      else if (n >= 35) { line = tr('محترف سناكد!', 'SNAKD pro!'); sprite = 'celebrate'; }
-      else if (n >= 18) { line = tr('واضح إنك تحب البوب كورن', 'You clearly love popcorn'); sprite = 'exp-yum'; }
-      else { line = tr('توك تسخّن!', 'Just warming up!'); sprite = 'exp-laugh'; }
+      var n = score, won = n >= LV.target, stars = n >= Math.round(LV.target * 1.6) ? 3 : n >= Math.round(LV.target * 1.3) ? 2 : 1;
+      K.best('catch', Math.max(K.best('catch'), n));
       live.textContent = tr('انتهى الوقت. نتيجتك ', 'Time up. You scored ') + n;
-      K.gameOver({ id: 'catch', score: n, sprite: sprite, kicker: tr('خلص الوقت!', "Time's up!"), line: line, label: tr('نتيجتك', 'Your score'), again: start,
-        shareText: function (s) { return tr('لمّيت ' + s + ' نقطة بوب كورن في 30 ثانية مع سناكد! تقدر تكسر رقمي؟', 'I scored ' + s + ' in Catch the Popcorn with SNAKD. Can you beat it?'); } });
+      if (won) K.levelDone(game, level, stars, performance.now() - t0);
+      var line = won ? (n >= 55 ? tr('ملك البوب كورن!', 'Popcorn king!') : n >= 35 ? tr('محترف سناكد!', 'SNAKD pro!') : K.pick([tr('كفو عليك!', 'Nice one!'), tr('واضح إنك تحب البوب كورن', 'You clearly love popcorn')]))
+        : (LV.target - n <= 4 ? tr('قربت! باقي ' + (LV.target - n) + ' نقاط', 'So close! ' + (LV.target - n) + ' points short') : K.pick([tr('توك تسخّن!', 'Just warming up!'), tr('لا لا… نعيدها', 'No no… run it back')]));
+      K.levelEnd({ game: game, level: level, win: won, stars: stars, group: K.L === 'ar' ? LV.stage.ar : LV.stage.en,
+        sprite: won ? (stars === 3 ? 'celebrate' : 'exp-yum') : 'exp-laugh', line: line,
+        stats: tr('نتيجتك ', 'Score ') + n + ' · ' + tr('الهدف ', 'Target ') + LV.target + (won ? ' · ' + tr('3 نجوم من ', '3 stars at ') + Math.round(LV.target * 1.6) : ''),
+        play: start, map: openMap });
     }
     document.addEventListener('visibilitychange', function () {
       if (document.hidden && state === 'play') {
@@ -190,11 +213,6 @@
 
     reset();
     raf = requestAnimationFrame(frame);
-    var best = K.best('catch');
-    var legend = el('div', 'g-legend');
-    legend.innerHTML = '<span><i class="dot d-plain"></i>' + tr('عادي', 'Plain') + ' <b class="num">+1</b></span><span><i class="dot d-gold"></i>' + tr('ذهبي', 'Golden') + ' <b class="num">+3</b></span><span><i class="dot d-burnt"></i>' + tr('محروق', 'Burnt') + ' <b class="num">−5</b></span>';
-    var intro = K.panel({ cls: 'g-intro', sprite: 'bucket', kicker: tr('30 ثانية', '30 seconds'), title: tr('لمّ البوب كورن', 'Catch the Popcorn'),
-      body: tr('حرّك سناكد يمين ويسار ولمّ أكثر ما تقدر. سلسلة بدون ما يطيح شي تضاعف نقاطك!', 'Move SNAKD left and right and catch as much as you can. Keep a streak going to multiply your points!') + (best ? tr(' أفضل نتيجة لك: ', ' Your best: ') + best : ''),
-      node: legend, buttons: [{ label: tr('يلا نلعب', "Let's play"), primary: true, on: function () { intro.close(); start(); } }] });
+    openMap();
   });
 })();

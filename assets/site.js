@@ -306,7 +306,8 @@
     function esc(x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
     function details(r) {
       return '<dl><dt>' + esc(sm('name')) + '</dt><dd>' + esc(r.name) + '</dd><dt>' + esc(sm('phone')) + '</dt><dd dir="ltr" class="num">' + esc(r.phone) +
-        '</dd><dt>' + esc(sm('until')) + '</dt><dd>' + esc(fmtDate(r.until)) + '</dd></dl>';
+        '</dd><dt>' + esc(sm('until')) + '</dt><dd>' + esc(fmtDate(r.until)) + '</dd>' +
+        (r.source === 'games' ? '<dt>' + esc(sm('src')) + '</dt><dd>' + esc(sm('srcgames')) + '</dd>' : '') + '</dl>';
     }
     function call(action) {
       var pin = savedPin || pinIn.value.trim(), code = cleanCode();
@@ -339,6 +340,11 @@
     forget.addEventListener('click', function () { try { localStorage.removeItem(PIN); } catch (e) {} savedPin = null; pinMode(false); pinIn.focus(); });
   }
 
+  /* Games landing: level progress (x/30) saved on this device */
+  $$('[data-prog]').forEach(function (b) {
+    var p = null; try { p = JSON.parse(store('snakd_lv_' + b.getAttribute('data-prog')) || 'null'); } catch (e) {}
+    if (p && p.done > 0) { b.lastElementChild.textContent = p.done + '/30'; b.querySelector('i b').style.width = (p.done / 30 * 100) + '%'; b.hidden = false; }
+  });
   /* Games landing: show personal bests saved on this device */
   $$('[data-best]').forEach(function (b) {
     var v = Number(store('snakd_best_' + b.getAttribute('data-best')) || 0);
