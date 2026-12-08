@@ -17,7 +17,8 @@
     "sections": {
       "arcade": false,
       "survey": true,
-      "meet": false
+      "meet": false,
+      "games": true
     },
     "year": 2026,
     "email": "Snackedorders@gmail.com",
