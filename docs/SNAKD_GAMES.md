@@ -38,3 +38,12 @@ Shared: countdown, game-over card (count-up score, new-best badge, Another round
 ## QA (7 Dec 2026)
 - Play-through tests: XO (vs CPU and 2 players), Catch (full 30 s to game over), RUN (to game over, play again), bests saved and shown on landing; no JS errors.
 - axe: 0 violations on all pages incl. games. Lighthouse (local, mobile): games 88–93 perf, 100 accessibility, 96–100 best practices, 100 SEO.
+
+## My SNAKD Shop (game 4, added 8 Dec 2026)
+- Page: /games/shop/ (+ /en/games/shop/). Code: assets/games/shop.js (original art drawn in code; inspired by restaurant-sim games, no copied art or names).
+- Save: on the phone only (localStorage `snakd_shop`), no sign-up. Offline earnings up to 3 h.
+- Loop: real SNAKD menu items (photos from /img) → set prices, upgrade recipe quality with ingredients (daily gift, daily popcorn question, pantry shop) → customers order, staff cook/deliver/clean → coins, XP, rating.
+- Stations: popcorn machine, drinks bar (lv 3), fryer (lv 6), grill (lv 12). Shop grows 6×6 → 10×10. Staff: chef, waiter, cleaner.
+- Prize: shop level 15 → free popcorn, once per mobile number, separate from the RUN/Catch prize (Vouchers Source = `shop`). Server counts at most 3 shop levels a day, at least 60 s play per level (Game Progress tab, game `shop`).
+- "Suggest a new item" → new sheet tab **Flavour Ideas** (Date, Time, Idea, Description, optional Name, Shop level, Language, Status). Needs Apps Script redeploy + running `setup()` once to create the tab.
+- Tunables at top of shop.js: PRIZE_LEVEL, DISH list, ITEMS prices/levels, need(), slots().

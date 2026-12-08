@@ -15,7 +15,7 @@ S["survey_endpoint"] = os.environ.get("SNAKD_SURVEY_ENDPOINT", S.get("survey_end
 PREVIEW = "--preview" in sys.argv          # preview build: survey visible even without an endpoint (answers not saved)
 SURVEY_ON = S.get("sections", {}).get("survey") and (bool(S.get("survey_endpoint")) or PREVIEW)
 GAMES_ON = bool(S.get("sections", {}).get("games"))
-GAME_PAGES = ("games", "game-xo", "game-catch", "game-run")
+GAME_PAGES = ("games", "game-xo", "game-catch", "game-run", "game-shop")
 def nav_pages(drawer=False):
     base = ["home", "menu"] + (["order"] if drawer else []) + (["games"] if GAMES_ON else []) + ["locations", "about"]
     return base
@@ -25,9 +25,9 @@ E = lambda s: html.escape(str(s), quote=True)
 
 ARROW = '<svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 
-PAGES = ["home", "menu", "order", "locations", "about", "privacy", "survey", "staff", "games", "game-xo", "game-catch", "game-run"]
+PAGES = ["home", "menu", "order", "locations", "about", "privacy", "survey", "staff", "games", "game-xo", "game-catch", "game-run", "game-shop"]
 SLUG = {"home": "", "menu": "menu/", "order": "order/", "locations": "locations/", "about": "about/", "privacy": "privacy/", "survey": "survey/", "staff": "staff/",
-        "games": "games/", "game-xo": "games/xo/", "game-catch": "games/catch/", "game-run": "games/run/"}
+        "games": "games/", "game-xo": "games/xo/", "game-catch": "games/catch/", "game-run": "games/run/", "game-shop": "games/shop/"}
 
 T = {
     "nav": {"home": ("الرئيسية", "Home"), "menu": ("المنيو", "Menu"), "order": ("اطلب الآن", "Order Now"),
@@ -142,7 +142,7 @@ T = {
     "st_net": ("ما قدرنا نتصل. تأكد من الإنترنت وجرّب مرة ثانية.", "Couldn't connect. Check the internet and try again."),
     "st_forget": ("انسَ الرمز على هذا الجهاز", "Forget PIN on this device"),
     "st_name": ("الاسم", "Name"), "st_phone": ("الجوال", "Mobile"), "st_on": ("بتاريخ", "On"),
-    "st_src": ("المصدر", "From"), "st_srcgames": ("جائزة الألعاب (30 مستوى)", "Games prize (30 levels)"),
+    "st_src": ("المصدر", "From"), "st_srcgames": ("جائزة الألعاب (30 مستوى)", "Games prize (30 levels)"), "st_srcshop": ("جائزة محلك سناكد (مستوى 15)", "My SNAKD Shop prize (level 15)"),
     "st_ask": ("اطلب من العميل آخر 4 أرقام من جواله وتأكد إنها مطابقة.", "Ask the customer for the last 4 digits of their mobile and check they match."),
     "sv_preview": ("نسخة معاينة: الإجابات ما تنحفظ.", "Preview version: answers are not saved."),
     "visit_us": ("زورنا", "Visit us"),
@@ -165,13 +165,13 @@ T = {
     "privacy": (
         [("ما نجمعه", "الموقع ما يستخدم أدوات تتبّع أو إعلانات. إجابات الاستبيان مجهولة وما نربطها باسمك أو رقمك، ونستخدمها فقط لتحسين سناكد."),
          ("كود الفشار المجاني", "إذا طلبت كود الفشار بعد الاستبيان، نطلب اسمك ورقم جوالك لإصدار الكود والتحقق منه عند الاستلام، ولمنع تكرار الكود لنفس الرقم أكثر من مرة كل 30 يوم. نحفظهم منفصلين عن إجاباتك في حساب سناكد على Google، وما يشوفهم إلا فريق سناكد، وما نستخدمهم لتسويق أو رسائل، وما نشاركهم مع أحد. نحذفهم تلقائياً بعد 6 شهور، وتقدر تطلب حذفهم قبل كذا عن طريق الإيميل بالأسفل."),
-         ("الألعاب", "تقدمك في المستويات ينحفظ على جوالك. عشان نتأكد من جائزة الألعاب نرسل لسيرفرنا رقم عشوائي للجهاز ورقم المستوى ووقت اللعب فقط، بدون اسم أو رقم. الاسم ورقم الجوال نطلبهم بس لما تستلم الجائزة، ونعاملهم مثل كود الاستبيان."),
+         ("الألعاب", "تقدمك في المستويات ينحفظ على جوالك. عشان نتأكد من جائزة الألعاب نرسل لسيرفرنا رقم عشوائي للجهاز ورقم المستوى ووقت اللعب فقط، بدون اسم أو رقم. الاسم ورقم الجوال نطلبهم بس لما تستلم الجائزة، ونعاملهم مثل كود الاستبيان. في لعبة محلك سناكد، إذا أرسلت اقتراح صنف جديد نحفظ الاقتراح، واسمك إذا كتبته (اختياري)، ومستوى محلك، في حساب سناكد على Google عشان يقرأه فريق سناكد."),
          ("على جهازك", "نحفظ في متصفحك اختيار اللغة، ومسودة الاستبيان لين ترسله، وكود الفشار لين ينتهي، وتقدمك في الألعاب. تقدر تمسحها من إعدادات المتصفح."),
          ("الروابط الخارجية", "أزرار الطلب تنقلك لتطبيقات التوصيل، وروابط التواصل تنقلك لحساباتنا. هذي الخدمات لها سياسات خصوصية خاصة فيها."),
          ("تواصل معنا", "لأي سؤال عن الخصوصية راسلنا على الإيميل بالأسفل.")],
         [("What we collect", "This website uses no tracking or advertising tools. Survey answers are anonymous, are not linked to your name or number, and are used only to improve SNAKD."),
          ("Free popcorn code", "If you ask for the popcorn code after the survey, we ask for your name and mobile number to issue the code, check it when you collect, and make sure each number gets one code every 30 days at most. They are stored separately from your answers in SNAKD's Google account, seen only by the SNAKD team, never used for marketing or messages, and never shared. They are deleted automatically after 6 months, and you can ask us to delete them sooner by email at the address below."),
-         ("Games", "Your level progress is saved on your phone. To check the games prize we send our server only a random device code, the level number and the play time, with no name or number. We ask for your name and mobile only when you claim the prize, and handle them like the survey code."),
+         ("Games", "Your level progress is saved on your phone. To check the games prize we send our server only a random device code, the level number and the play time, with no name or number. We ask for your name and mobile only when you claim the prize, and handle them like the survey code. In My SNAKD Shop, if you suggest a new item we keep the idea, your name if you add it (optional) and your shop level in SNAKD's Google account so the SNAKD team can read it."),
          ("On your device", "Your browser keeps your language choice, your survey draft until you send it, your popcorn code until it expires, and your game progress. You can clear them in your browser settings."),
          ("Links to other services", "Order buttons take you to delivery apps and social links take you to our accounts. Those services have their own privacy policies."),
          ("Contact us", "For any privacy question, email us at the address below.")]),
@@ -245,7 +245,7 @@ def head(page, L, title, desc):
 <a class="skip" href="#main">{t('skip', L)}</a>
 """
 
-GAMES_V = "2"
+GAMES_V = "3"
 def game_head(page):
     if page not in GAME_PAGES:
         return ""
@@ -718,7 +718,7 @@ def p_staff(L):
     out = out.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex,nofollow">', 1)
     out += header("staff", L)
     msgs = "".join(f'<span data-k="{k}">{t("st_" + k, L)}</span>' for k in
-                   ["valid", "done", "used", "expired", "nf", "badpin", "locked", "nopin", "net", "redeem", "confirm", "name", "phone", "on", "until_l", "src", "srcgames"] if ("st_" + k) in T)
+                   ["valid", "done", "used", "expired", "nf", "badpin", "locked", "nopin", "net", "redeem", "confirm", "name", "phone", "on", "until_l", "src", "srcgames", "srcshop"] if ("st_" + k) in T)
     out += f"""<main id="main">
 <div class="wrap sv-wrap">
 <div class="page-head sv-head"><h1 class="display">{t('st_title', L)}</h1><p class="lead">{t('st_lead', L)}</p></div>
@@ -758,12 +758,17 @@ GAMES = [
      "name": ("تحدّى سناكد", "Beat the Boss — XO"),
      "tag": ("سناكد الحكم، وأنت المتحدي. خلنا نشوف مستواك!", "SNAKD hosts, you challenge. Let's see what you've got."),
      "meta": ("ضد سناكد أو مع خويك · للمتعة", "Vs SNAKD or a friend · just for fun"),
-     "help": ("اضغط على أي مربع عشان تلعب. ثلاثة على خط واحد وتفوز.", "Tap a square to play. Three in a row wins.")}
+     "help": ("اضغط على أي مربع عشان تلعب. ثلاثة على خط واحد وتفوز.", "Tap a square to play. Three in a row wins.")},
+    {"id": "shop", "sprite": "exp-yum", "theme": "gold", "server": True, "shopprog": True,
+     "name": ("محلك سناكد", "My SNAKD Shop"),
+     "tag": ("افتح محلك سناكد الخاص: صمّمه، اختر المنيو والأسعار، طوّر الوصفات ووظّف فريقك.", "Open your own SNAKD shop: design it, set the menu and prices, upgrade recipes and hire your team."),
+     "meta": ("لعبة محل · جائزة", "Shop game · prize"), "prize": ("🍿 فشار مجاني عند المستوى 15", "🍿 Free popcorn at shop level 15"),
+     "help": ("اسحب لتحريك المحل، وكبّر بإصبعين أو بالأزرار. اضغط ✨ لتنظيف الطاولات. محلك ينحفظ على جوالك.", "Drag to look around, pinch or use the buttons to zoom. Tap ✨ to clean tables. Your shop is saved on your phone.")}
 ]
 G_T = {
     "kicker": ("الألعاب", "Games"),
     "title": ("العب مع سناكد", "Play with SNAKD"),
-    "lead": ("جاهز تتحدى سناكد؟ خلّص الـ30 مستوى في ركضة سناكد أو لمّ البوب كورن واربح فشار مجاني من شباك سناكد المروج.", "Ready to take on SNAKD? Finish all 30 levels of SNAKD RUN or Catch the Popcorn and win a free popcorn at the SNAKD Al Muruj window."),
+    "lead": ("جاهز تتحدى سناكد؟ خلّص الـ30 مستوى في ركضة سناكد أو لمّ البوب كورن، أو وصّل محلك سناكد للمستوى 15، واربح فشار مجاني من شباك سناكد المروج.", "Ready to take on SNAKD? Finish all 30 levels of SNAKD RUN or Catch the Popcorn, or grow your SNAKD shop to level 15, and win a free popcorn at the SNAKD Al Muruj window."),
     "play": ("يلا نلعب", "Let's play"),
     "best": ("أفضل نتيجة", "Your best"),
     "back": ("كل الألعاب", "All games"),
@@ -772,10 +777,16 @@ G_T = {
     "nojs": ("الألعاب تحتاج JavaScript.", "The games need JavaScript."),
     "sound": ("الصوت", "Sound"),
     "note": ("بدون تسجيل. تقدمك ينحفظ على جوالك، وتقدر تفتح 6 مستويات جديدة كل يوم.", "No sign-up. Progress is saved on your phone, and you can unlock 6 new levels a day."),
+    "shoplv": ("مستوى محلك", "Your shop level"),
     "prog": ("التقدم", "Progress"), "prize": ("🍿 فشار مجاني بعد المستوى 30", "🍿 Free popcorn after level 30"),
 }
 def gt(k, L): return G_T[k][0 if L == "ar" else 1]
 def gl(g, k, L): return g[k][0 if L == "ar" else 1]
+
+def gfoot(g, L):
+    if g.get("levels"): return f'<span class="gc-prog" data-prog="{g["id"]}" hidden>{gt("prog", L)} <i><b></b></i> <b class="num"></b></span>'
+    if g.get("shopprog"): return f'<span class="gc-best" data-shop hidden>{gt("shoplv", L)} <b class="num"></b></span>'
+    return f'<span class="gc-best" data-best="{g["id"]}" hidden>{gt("best", L)}: <b class="num"></b></span>'
 
 def p_games(L):
     out = head("games", L, (f"{gt('title', L)} | SNAKD سناكد" if L == "ar" else f"{gt('title', L)} | SNAKD"), gt("lead", L)) + header("games", L)
@@ -786,8 +797,8 @@ def p_games(L):
 <span class="gc-art" aria-hidden="true"><span class="gc-burst"></span><img src="/img/mascot/{g['sprite']}.webp" alt="" width="180" height="180" loading="{'eager' if k == 0 else 'lazy'}" decoding="async"></span>
 <span class="gc-body"><span class="gc-n num">0{k + 1}</span><span class="gc-meta">{gl(g, 'meta', L)}</span>
 <span class="gc-title">{gl(g, 'name', L)}</span><span class="gc-tag">{gl(g, 'tag', L)}</span>
-{f'<span class="gc-prize">{gt("prize", L)}</span>' if g.get("levels") else ""}
-<span class="gc-foot">{f'<span class="gc-prog" data-prog="{g["id"]}" hidden>{gt("prog", L)} <i><b></b></i> <b class="num"></b></span>' if g.get("levels") else f'<span class="gc-best" data-best="{g["id"]}" hidden>{gt("best", L)}: <b class="num"></b></span>'}<span class="btn btn-red gc-play">{gt('play', L)} <span class="arrow">{ARROW}</span></span></span></span>
+{f'<span class="gc-prize">{gl(g, "prize", L) if g.get("prize") else gt("prize", L)}</span>' if g.get("levels") or g.get("prize") else ""}
+<span class="gc-foot">{gfoot(g, L)}<span class="btn btn-red gc-play">{gt('play', L)} <span class="arrow">{ARROW}</span></span></span></span>
 </a></li>"""
     out += f"""<main id="main" class="g-main">
 <section class="g-hero"><div class="wrap g-hero-in">
@@ -809,7 +820,7 @@ def p_game(L, gid):
 <div class="g-top"><a class="g-back" href="{url('games', L)}"><span class="arrow back">{ARROW}</span> {gt('back', L)}</a>
 <button type="button" class="g-sound" id="g-sound" aria-pressed="false" aria-label="{gt('sound', L)}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="on" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="off" d="M16.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
 <h1 class="display g-h1">{name}</h1>
-<div class="g-stage g-{gid}" id="g-stage" data-game="{gid}" data-endpoint="{E(S.get('survey_endpoint', '')) if g.get('levels') else ''}" data-order-url="{url('order', L)}" data-url="{SITE}{url('game-' + gid, L)}">
+<div class="g-stage g-{gid}" id="g-stage" data-game="{gid}" data-endpoint="{E(S.get('survey_endpoint', '')) if g.get('levels') or g.get('server') else ''}" data-order-url="{url('order', L)}" data-url="{SITE}{url('game-' + gid, L)}">
 <div class="g-loading" id="g-loading"><span class="g-spin" aria-hidden="true"></span>{gt('loading', L)}</div>
 <noscript><p class="g-nojs">{gt('nojs', L)}</p></noscript>
 </div>
@@ -821,7 +832,7 @@ def p_game(L, gid):
     return out + page_end(L)
 
 BUILDERS = {"home": p_home, "menu": p_menu, "order": p_order, "locations": p_locations, "about": p_about, "privacy": p_privacy, "survey": p_survey, "staff": p_staff,
-            "games": p_games, "game-xo": lambda L: p_game(L, "xo"), "game-catch": lambda L: p_game(L, "catch"), "game-run": lambda L: p_game(L, "run")}
+            "games": p_games, "game-xo": lambda L: p_game(L, "xo"), "game-catch": lambda L: p_game(L, "catch"), "game-run": lambda L: p_game(L, "run"), "game-shop": lambda L: p_game(L, "shop")}
 
 def main():
     written = []
