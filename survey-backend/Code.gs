@@ -39,9 +39,13 @@ var VOUCHER_VALID_DAYS = 7;     // valid until the end of the 7th day after issu
 var VOUCHER_KEEP_DAYS = 180;    // voucher rows (name + phone) are deleted after this
 var PIN_TRIES = 10;             // wrong staff PINs allowed per 15 minutes (all devices together)
 var GSHEET = 'Game Progress';
-var LEVELS = 30;                // levels per game for the prize
-var DAILY_NEW = 6;              // new levels a device can finish per game per day (keeps people coming back)
-var MIN_MS = { run: 9000, catch: 20000 };   // shortest realistic level, per game
+var LEVELS = { run: 30, catch: 30, shop: 14 };   // levels needed for the prize (shop: 14 level-ups = shop level 15)
+var DAILY_NEW = { run: 6, catch: 6, shop: 3 };   // new levels a device can count per game per day
+var MIN_MS = { run: 9000, catch: 20000, shop: 60000 };   // shortest realistic level, per game
+var PRIZE_SRC = { run: 'games', catch: 'games', shop: 'shop' };   // RUN/Catch share one prize; the shop has its own
+var ISHEET = 'Flavour Ideas';
+var I_HEAD = ['Date', 'Time', 'Idea', 'Description', 'Name (optional)', 'Shop level', 'Language', 'Status'];
+var IDEAS_PER_MINUTE = 20;
 var G_HEAD = ['Key', 'Game', 'Levels done', 'Day', 'Done that day', 'Last completion', 'Level times (s)', 'First level at', 'Prize code'];
 
 // Vouchers columns
@@ -71,6 +75,14 @@ function setup() {
   v.getRange('I2:I').setNumberFormat('@');
   v.getRange('K2:K').setNumberFormat('@');
   v.setColumnWidths(1, V_HEAD.length, 120);
+
+  var ib = ss.getSheetByName(ISHEET) || ss.insertSheet(ISHEET);
+  ib.getRange(1, 1, 1, I_HEAD.length).setValues([I_HEAD])
+    .setFontWeight('bold').setFontColor('#FFFFFF').setBackground('#B80106').setWrap(true);
+  ib.setFrozenRows(1);
+  ib.getRange('A2:A').setNumberFormat('yyyy-mm-dd');
+  ib.getRange('B2:H').setNumberFormat('@');
+  ib.setColumnWidth(3, 200); ib.setColumnWidth(4, 320);
 
   var gp = ss.getSheetByName(GSHEET) || ss.insertSheet(GSHEET);
   gp.getRange(1, 1, 1, G_HEAD.length).setValues([G_HEAD])
@@ -109,6 +121,7 @@ function doPost(e) {
   if (data && (data.action === 'check' || data.action === 'redeem')) return staff_(data);
   if (data && data.action === 'lv') return level_(data);
   if (data && data.action === 'claim') return claim_(data);
+  if (data && data.action === 'idea') return idea_(data);
   return survey_(data);
 }
 
@@ -226,7 +239,7 @@ function voucherFor_(ss, w, lang) {
   hits.forEach(function (r) {
     if (r.getRow() < 2) return;
     var row = v.getRange(r.getRow(), 1, 1, V_HEAD.length).getValues()[0];
-    if (row[C_SRC - 1] === 'games') return;   // the games prize has its own rule
+    if (row[C_SRC - 1] === 'games' || row[C_SRC - 1] === 'shop') return;   // game prizes have their own rule
     var issued = row[C_IDATE - 1] instanceof Date ? row[C_IDATE - 1] : null;
     if (issued && (!last || issued >= last[C_IDATE - 1])) { last = row; lastRow = r.getRow(); }
   });
@@ -300,7 +313,7 @@ function staff_(data) {
       phone: maskPhone_(String(row[C_PHONE - 1])),
       issued: row[C_IDATE - 1] instanceof Date ? ymd_(row[C_IDATE - 1]) : '',
       until: until instanceof Date ? ymd_(until) : '',
-      source: row[C_SRC - 1] === 'games' ? 'games' : 'survey'
+      source: row[C_SRC - 1] === 'games' || row[C_SRC - 1] === 'shop' ? row[C_SRC - 1] : 'survey'
     };
     if (row[C_STATUS - 1] === 'Redeemed') {
       info.state = 'used';
@@ -323,7 +336,7 @@ function staff_(data) {
 /* ---------------- games: level log + prize ---------------- */
 
 function gameArgs_(d) {
-  var dev = String(d.dev || ''), game = d.game === 'run' || d.game === 'catch' ? d.game : null;
+  var dev = String(d.dev || ''), game = d.game === 'run' || d.game === 'catch' || d.game === 'shop' ? d.game : null;
   if (!/^[A-Za-z0-9-]{12,40}$/.test(dev) || !game) return null;
   return { dev: dev, game: game, key: dev + ':' + game };
 }
@@ -336,7 +349,7 @@ function gameRow_(gp, key) {
 function level_(d) {
   var a = gameArgs_(d); if (!a) return json_({ ok: false, error: 'bad' });
   var level = Number(d.level), ms = Number(d.ms);
-  if (!(level % 1 === 0 && level >= 1 && level <= LEVELS)) return json_({ ok: false, error: 'level' });
+  if (!(level % 1 === 0 && level >= 1 && level <= LEVELS[a.game])) return json_({ ok: false, error: 'level' });
   if (!(ms >= MIN_MS[a.game] && ms < 3600000)) return json_({ ok: false, error: 'time' });
   var cache = CacheService.getScriptCache();
   var mk = 'lvrate:' + Utilities.formatDate(new Date(), TZ, 'yyyyMMddHHmm'), c = Number(cache.get(mk) || 0);
@@ -351,7 +364,7 @@ function level_(d) {
     if (level <= done) return json_({ ok: true, done: done });
     if (level !== done + 1) return json_({ ok: false, error: 'order', done: done });
     var dayCount = row && row.v[3] === today ? Number(row.v[4]) || 0 : 0;
-    if (dayCount >= DAILY_NEW) return json_({ ok: false, error: 'daily', done: done });
+    if (dayCount >= DAILY_NEW[a.game]) return json_({ ok: false, error: 'daily', done: done });
     if (row && now - Number(row.v[5]) < MIN_MS[a.game] * 0.8) return json_({ ok: false, error: 'pace', done: done });
     var times = (row ? String(row.v[6] || '') : '');
     times = (times ? times + ',' : '') + Math.round(ms / 1000);
@@ -372,24 +385,49 @@ function claim_(d) {
   try {
     var ss = book_(), gp = ss.getSheetByName(GSHEET), v = ss.getSheetByName(VSHEET);
     var row = gameRow_(gp, a.key);
-    if (!row || Number(row.v[2]) < LEVELS) return json_({ ok: false, error: 'levels', done: row ? Number(row.v[2]) : 0 });
+    if (!row || Number(row.v[2]) < LEVELS[a.game]) return json_({ ok: false, error: 'levels', done: row ? Number(row.v[2]) : 0 });
     // already claimed on this device → same code again
     if (row.v[8]) {
       var h = v.getRange('A:A').createTextFinder(String(row.v[8])).matchEntireCell(true).findNext();
       if (h) { var vr = v.getRange(h.getRow(), 1, 1, V_HEAD.length).getValues()[0]; return json_({ ok: true, voucher: voucherInfo_(vr, 'existing') }); }
     }
-    // once per mobile number, ever (games prize only)
+    // once per mobile number, ever (per prize: RUN/Catch share one, the shop has its own)
+    var src = PRIZE_SRC[a.game];
     var hits = v.getRange('F:F').createTextFinder(w.phone).matchEntireCell(true).findAll();
     for (var i = 0; i < hits.length; i++) {
       if (hits[i].getRow() < 2) continue;
       var x = v.getRange(hits[i].getRow(), 1, 1, V_HEAD.length).getValues()[0];
-      if (x[C_SRC - 1] !== 'games') continue;
+      if (x[C_SRC - 1] !== src) continue;
       if (normName_(x[C_NAME - 1]) === normName_(w.name)) return json_({ ok: true, voucher: voucherInfo_(x, 'existing') });
       return json_({ ok: true, voucher: { status: 'already' } });
     }
-    var out = issue_(v, w, lang, 'games');
+    var out = issue_(v, w, lang, src);
     gp.getRange(row.r, 9).setNumberFormat('@').setValue(out.code);
     return json_({ ok: true, voucher: out });
+  } finally { lock.releaseLock(); }
+}
+
+/* ---------------- My SNAKD Shop: "suggest a new item" ---------------- */
+
+function idea_(d) {
+  if (d.hp) return json_({ ok: true });
+  var title = clean_(d.title, 40), desc = clean_(d.desc, 300), name = clean_(d.name, 40);
+  if (title.replace(/^'/, '').length < 2) return json_({ ok: false, error: 'title' });
+  var lvl = Math.max(1, Math.min(30, Math.floor(Number(d.lvl) || 1)));
+  var cache = CacheService.getScriptCache();
+  var mk = 'idea:' + Utilities.formatDate(new Date(), TZ, 'yyyyMMddHHmm'), c = Number(cache.get(mk) || 0);
+  if (c >= IDEAS_PER_MINUTE) return json_({ ok: false, error: 'rate' });
+  cache.put(mk, String(c + 1), 120);
+  var lock = LockService.getScriptLock();
+  try { lock.waitLock(10000); } catch (e) { return json_({ ok: false, error: 'busy' }); }
+  try {
+    var sh = book_().getSheetByName(ISHEET);
+    if (!sh) return json_({ ok: false, error: 'setup' });
+    var now = new Date(), r = sh.getLastRow() + 1;
+    var rng = sh.getRange(r, 1, 1, I_HEAD.length);
+    rng.setNumberFormats([['yyyy-mm-dd', '@', '@', '@', '@', '0', '@', '@']]);
+    rng.setValues([[dayStart_(now), Utilities.formatDate(now, TZ, 'HH:mm'), title, desc, name, lvl, d.lang === 'en' ? 'en' : 'ar', 'New']]);
+    return json_({ ok: true });
   } finally { lock.releaseLock(); }
 }
 
