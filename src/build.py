@@ -536,7 +536,7 @@ def p_menu(L):
         if not its:
             continue
         blocks += f'<div class="cat-block" id="{c["id"]}"><h2 class="display">{E(loc(c["name"], L))}</h2><div class="grid">{"".join(card(i, L, eager=("high" if (n == 0 and k == 0) else (n == 0 and k < 4))) for k, i in enumerate(its))}</div></div>'
-    notes = (f'<p>{t("price_note", L)}</p>' if S["show_prices"] else "") + (f'<p>{t("kcal_note", L)}</p>' if S.get("show_kcal", True) else "") + f'<p>{t("allergen_note", L)}</p>'
+    notes = (f'<p>{t("price_note", L)}</p>' if S["show_prices"] else "") + (f'<p>{t("kcal_note", L)}</p>' if S.get("show_kcal", True) else "") + (f'<p>{t("allergen_note", L)}</p>' if S.get("show_allergen_note", True) else "")
     out = head("menu", L, ("المنيو | SNAKD سناكد" if L == "ar" else "Menu | SNAKD"),
                ("منيو سناكد: فشار، ناتشوز، بونلس، جوانب ومشروبات، مع مسببات الحساسية." if L == "ar"
                 else "The SNAKD menu: popcorn, nachos, boneless, sides and drinks, with allergen info.")) + header("menu", L)
@@ -544,7 +544,7 @@ def p_menu(L):
 <div class="wrap page-head"><p class="kicker">SNAKD</p><h1 class="display">{t('menu_title', L)}</h1><p class="lead">{t('menu_lead', L)}</p>
 <div class="ctas" style="margin-top:22px"><a class="btn btn-red" href="{url('order', L)}" data-order>{t('order_now', L)} <span class="arrow"><svg class="ico" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a></div></div>
 <nav class="cats" aria-label="{'أقسام المنيو' if L == 'ar' else 'Menu categories'}"><div class="wrap">{chips}</div></nav>
-<div class="wrap">{blocks}<div class="note-box">{notes}</div></div>
+<div class="wrap">{blocks}{f'<div class="note-box">{notes}</div>' if notes else ''}</div>
 <div style="height:60px"></div>
 </main>
 """
